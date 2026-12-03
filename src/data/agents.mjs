@@ -62,6 +62,7 @@ export const TESTED = {
       date: '2026-11-12',
       lab: { href: '/labs/codex-cli/', label: 'Lab 01' },
     },
+    { agent: 'Codex CLI 0.173.0', date: '2026-12-03' },
   ],
   // Filled after the live Antigravity run (ISSUE-KVD-3259EB, C4).
   antigravity: [],

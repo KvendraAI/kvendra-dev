@@ -98,10 +98,11 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
         testedSentence(run) + (run.lab ? ` The full experiment: ${run.lab.label}.` : ''),
     ),
   );
-  // Today's sentence, unchanged until tonight's run is added.
+  // The Lab 01 run, then the 2026-12-03 run (no lab).
   expect(tested[0]).toBe(
     'Codex CLI 0.167.2 and the hosted Kvendra MCP, on 2026-11-12. The full experiment: Lab 01.',
   );
+  expect(tested[1]).toBe('Codex CLI 0.173.0 and the hosted Kvendra MCP, on 2026-12-03.');
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(new URL(canonical).pathname).toBe(GUIDE);
 });
