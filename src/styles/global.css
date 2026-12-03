@@ -173,6 +173,12 @@ body {
   padding: 0.1em 0.35em;
 }
 
+/* Inline code in running text may wrap when one token is wider than the column (a long path at
+   375 px); code blocks (pre) keep every line whole and scroll instead (rules below). */
+.kvd-prose :not(pre) > code {
+  overflow-wrap: break-word;
+}
+
 .kvd-prose pre {
   font-family: var(--mono);
   font-size: var(--fs-sm);
@@ -183,12 +189,19 @@ body {
   padding: var(--sp-4);
   overflow-x: auto;
   margin-bottom: var(--sp-5);
+  /* Code lines never wrap: a URL or a token stays whole and the block scrolls sideways. */
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .kvd-prose pre code {
   background: none;
   border: none;
   padding: 0;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  word-break: inherit;
 }
 
 .kvd-prose blockquote {

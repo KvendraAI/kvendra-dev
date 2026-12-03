@@ -1,0 +1,52 @@
+// Shared check for the agent guides (ISSUE-KVD-3259EB): every code block on the page keeps each of
+// its lines on one rendered line (no URL or token broken mid-word), scrolls sideways inside its own
+// box, and the page itself does not overflow. Used at 375 px.
+import { expect } from '@playwright/test';
+
+export async function expectCodeBlocksKeepLinesWhole(page) {
+  const blocks = await page.locator('article pre').evaluateAll((pres) =>
+    pres.map((pre) => {
+      const code = pre.querySelector('code') || pre;
+      const style = getComputedStyle(code);
+      const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+      const wrapped = [];
+      let lines = 0;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent;
+        let start = 0;
+        for (const line of text.split('\n')) {
+          const end = start + line.length;
+          if (line.trim()) {
+            lines += 1;
+            const range = document.createRange();
+            range.setStart(node, start);
+            range.setEnd(node, end);
+            const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+            if (tops.size !== 1) wrapped.push(line);
+          }
+          start = end + 1;
+        }
+      }
+      return {
+        lines,
+        wrapped,
+        whiteSpace: style.whiteSpace,
+        overflowX: getComputedStyle(pre).overflowX,
+        scrolls: pre.scrollWidth > pre.clientWidth,
+      };
+    }),
+  );
+  expect(blocks.length).toBeGreaterThan(0);
+  for (const b of blocks) {
+    expect(b.lines).toBeGreaterThan(0);
+    expect(b.wrapped, `lines broken across rows: ${b.wrapped.join(' | ')}`).toEqual([]);
+    expect(b.whiteSpace).toBe('pre');
+    expect(b.overflowX).toBe('auto');
+  }
+  // At 375 px the AGENTS.md block is wider than the screen: it scrolls inside its own box.
+  expect(blocks.some((b) => b.scrolls)).toBe(true);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+}

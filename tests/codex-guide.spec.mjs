@@ -1,9 +1,15 @@
 // Codex CLI guide checks (ISSUE-KVD-DEV-468ED4; copy DOC-KGTM-3585F8 §B; AGENTS.md from
 // DOC-KVD-3F723B §2). /docs/codex/ renders the h1, the TOML block, the full AGENTS.md template
 // with <YOUR-PROJECT-ID> and the fail-safe, the Lab 01 link; the sidebar entry; CSP; 375 px.
+// ISSUE-KVD-3259EB: the Windows config path in step 1 and «Tested with» from src/data/agents.mjs.
 import { createHash } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
+
+import { AGENTS_MD, TESTED, testedSentence } from '../src/data/agents.mjs';
+
+import { expectCodeBlocksKeepLinesWhole } from './code-blocks.mjs';
 
 const GUIDE = '/docs/codex/';
 
@@ -37,6 +43,31 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
     'Tested with',
   ]);
 
+  const norm = (t) => t.replace(/\s+/g, ' ').trim();
+  expect(norm(await page.locator('article h1 + p').innerText())).toBe(
+    'Kvendra is a hosted knowledge base that your agents reach over MCP. It works with Claude Code and Codex CLI. This page connects Codex CLI to your Kvendra knowledge base.',
+  );
+  expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(
+    'Connect Codex CLI to your Kvendra knowledge base: three lines of config, the usual Kvendra sign-in and a short AGENTS.md boot file.',
+  );
+  expect(norm(await page.locator('article h2:has-text("4. Start a session") + p').innerText())).toBe(
+    'Ask Codex to start the session. It calls help with the bootstrap topic, loads your project, roadmaps, recent releases and open issues, and works from there. A decision it records lands in your knowledge base; if you also use Claude Code, it reads the same one.',
+  );
+  const article = await page.locator('article').innerText();
+  expect(article).not.toMatch(/cloud pipeline|you use from Claude Code|Claude Code reads/);
+  expect(norm(await page.locator('article h2:has-text("What is different") + ul li').nth(1).innerText())).toBe(
+    'Native only in Claude Code: skills such as /kvendra and /new-feature, hooks, and subagent pipelines. In Codex, the AGENTS.md and the procedures stored in your knowledge base guide the agent instead.',
+  );
+
+  const step1 = page.locator('article h2:has-text("1. Add Kvendra to Codex") + p');
+  expect((await step1.innerText()).replace(/\s+/g, ' ').trim()).toBe(
+    'In ~/.codex/config.toml (on Windows, %USERPROFILE%\\.codex\\config.toml):',
+  );
+  await expect(step1.locator('code')).toHaveText([
+    '~/.codex/config.toml',
+    '%USERPROFILE%\\.codex\\config.toml',
+  ]);
+
   const toml = await page.locator('article pre').nth(0).innerText();
   expect(toml).toContain('[mcp_servers.kvendra-cloud]');
   expect(toml).toContain('url = "https://api.kvendra.cloud/mcp"');
@@ -55,7 +86,22 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
   );
   expect(agents).toContain('## Reporting');
 
+  expect(agents).toBe(AGENTS_MD);
+
   await expect(page.locator('article a[href="/labs/codex-cli/"]')).toHaveText('Lab 01');
+  const tested = (await page.locator('article .kvd-codex__tested').allInnerTexts()).map((t) =>
+    t.replace(/\s+/g, ' ').trim(),
+  );
+  expect(tested).toEqual(
+    TESTED.codex.map(
+      (run) =>
+        testedSentence(run) + (run.lab ? ` The full experiment: ${run.lab.label}.` : ''),
+    ),
+  );
+  // Today's sentence, unchanged until tonight's run is added.
+  expect(tested[0]).toBe(
+    'Codex CLI 0.167.2 and the hosted Kvendra MCP, on 2026-11-12. The full experiment: Lab 01.',
+  );
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(new URL(canonical).pathname).toBe(GUIDE);
 });
@@ -99,6 +145,12 @@ test('/docs/codex/ raises 0 CSP violations under a strict script policy', async 
   expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
 });
 
+test('/docs/codex/ code blocks keep URLs and tokens whole at 375px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(GUIDE, { waitUntil: 'networkidle' });
+  await expectCodeBlocksKeepLinesWhole(page);
+});
+
 test('/docs/codex/ has no horizontal overflow at 375px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto(GUIDE, { waitUntil: 'networkidle' });
@@ -106,4 +158,19 @@ test('/docs/codex/ has no horizontal overflow at 375px', async ({ page }) => {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
+});
+
+// Screenshots for review (only with KVD_SHOTS=1): 1440x900 and 375x812, full page.
+test('screenshots of /docs/codex/', async ({ page }) => {
+  test.skip(!process.env.KVD_SHOTS, 'set KVD_SHOTS=1 to take screenshots');
+  const dir = process.env.KVD_SHOTS_DIR || 'test-results/shots';
+  mkdirSync(dir, { recursive: true });
+  for (const [w, h] of [
+    [1440, 900],
+    [375, 812],
+  ]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(GUIDE, { waitUntil: 'networkidle' });
+    await page.screenshot({ path: `${dir}/docs-codex-${w}.png`, fullPage: true });
+  }
 });

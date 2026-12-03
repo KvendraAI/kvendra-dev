@@ -1,0 +1,122 @@
+---
+// DRAFT copy — needs KGTM OK.
+// Antigravity guide (ISSUE-KVD-3259EB, plan DOC-KVD-401542 section 3). Mirrors the Codex guide
+// (DOC-KGTM-3585F8 section B) with the agent swapped; setup facts from the Antigravity lab
+// (RUN-KVD-1C333C: MCP config file, Authenticate, AGENTS.md read).
+// Built only when AGENTS_VARIANT is 'A': otherwise getStaticPaths returns no path and the site
+// has no /docs/antigravity/ page (no file to delete when the switch flips).
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+
+import {
+  AGENTS_MD,
+  ANTIGRAVITY_GUIDE,
+  ANTIGRAVITY_SAFETY_LINE,
+  MCP_SERVER_NAME,
+  MCP_URL,
+  TESTED,
+  testedSentence,
+} from '../../../data/agents.mjs';
+
+export function getStaticPaths() {
+  return ANTIGRAVITY_GUIDE ? [{ params: { slug: undefined } }] : [];
+}
+
+const CONFIG_JSON = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: { url: MCP_URL } } }, null, 2);
+---
+
+<DocsLayout
+  title="Use Kvendra from Antigravity — Kvendra developer docs"
+  description="Connect Antigravity to your Kvendra knowledge base: one entry in its MCP config, the usual Kvendra sign-in and a short AGENTS.md boot file."
+>
+  <span class="kvd-kicker">Guide</span>
+  <h1>Use Kvendra from Antigravity</h1>
+  <p>
+    Kvendra is a hosted knowledge base that your agents reach over MCP. This
+    page connects Antigravity to your Kvendra knowledge base.
+  </p>
+
+  <h2>You need</h2>
+  <ul>
+    <li>A Kvendra account with Pro (the 15-day trial works).</li>
+    <li>Antigravity, installed and signed in.</li>
+  </ul>
+
+  <h2>1. Add Kvendra to Antigravity</h2>
+  <p>
+    In <code>~/.gemini/config/mcp_config.json</code> (if the file already lists
+    other servers, add this entry to its <code>mcpServers</code>):
+  </p>
+  <pre class="kvd-antigravity__json"><code>{CONFIG_JSON}</code></pre>
+  <p>Restart Antigravity: it reads this file when it starts.</p>
+
+  <h2>2. Sign in to Kvendra</h2>
+  <p>
+    In the MCP servers list of Antigravity, choose <b>Authenticate</b> on
+    <code>kvendra-cloud</code>. Your browser opens the Kvendra sign-in; sign in.
+    No token to copy or paste.
+  </p>
+
+  <h2>3. Add a boot file</h2>
+  <p>
+    Put an <code>AGENTS.md</code> in your project root: a short file that tells
+    Antigravity where the project’s memory lives and how to start each session.
+    It is the same file as for Codex.
+  </p>
+  <pre class="kvd-antigravity__agents"><code>{AGENTS_MD}</code></pre>
+
+  <h2>4. Start a session</h2>
+  <p>
+    Ask Antigravity to start the session. It calls <code>help</code> with the
+    bootstrap topic, loads your project, roadmaps, recent releases and open
+    issues, and works from there. A decision it records lands in your
+    knowledge base; if you also use Claude Code, it reads the same one.
+  </p>
+
+  <h2>Approvals</h2>
+  <p>Antigravity asks you before each Kvendra call.</p>
+
+  <h2>What is different from Claude Code</h2>
+  <ul>
+    <li>
+      Same: every knowledge-base tool (entities, transactions, search, files,
+      messages) and the boot sequence.
+    </li>
+    <li>
+      Only in Claude Code: the Kvendra skills such as <code>/kvendra</code> and
+      <code>/new-feature</code>, the Kvendra protection hook, and subagent
+      pipelines. In Antigravity, the AGENTS.md and the procedures stored in your
+      knowledge base guide the agent instead.
+    </li>
+  </ul>
+
+  {
+    ANTIGRAVITY_SAFETY_LINE && (
+      <>
+        <h2>Safety</h2>
+        <p class="kvd-antigravity__safety">
+          Kvendra's protection hook runs only in Claude Code. If Antigravity can
+          run terminal commands, keep it asking for your review first.
+        </p>
+      </>
+    )
+  }
+
+  {
+    TESTED.antigravity.length > 0 && (
+      <>
+        <h2>Tested with</h2>
+        {TESTED.antigravity.map((run) => (
+          <p class="kvd-antigravity__tested">
+            {testedSentence(run)}
+            {run.lab && (
+              <>
+                {' '}
+                The full experiment: <a href={run.lab.href}>{run.lab.label}</a>.
+              </>
+            )}
+          </p>
+        ))}
+      </>
+    )
+  }
+</DocsLayout>

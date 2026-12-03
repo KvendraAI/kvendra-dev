@@ -9,6 +9,7 @@
  * <details> disclosure — no JS, no FOUC.
  */
 import BaseLayout from './BaseLayout.astro';
+import { ANTIGRAVITY_GUIDE } from '../data/agents.mjs';
 
 interface Props {
   title?: string;
@@ -27,6 +28,8 @@ const categories: {
       { href: '/docs/getting-started/', label: 'Quickstart' },
       { href: '/docs/self-hosting/', label: 'Advanced install' },
       { href: '/docs/codex/', label: 'Codex CLI' },
+      // Only when the Antigravity guide is built (AGENTS_VARIANT 'A', src/data/agents.mjs).
+      ...(ANTIGRAVITY_GUIDE ? [{ href: '/docs/antigravity/', label: 'Antigravity' }] : []),
     ],
   },
   {

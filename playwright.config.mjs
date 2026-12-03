@@ -14,6 +14,8 @@ export default defineConfig({
   use: {
     baseURL: LIVE || `http://127.0.0.1:${PORT}`,
     ...devices['Desktop Chrome'],
+    // Test browsers are always muted.
+    launchOptions: { args: ['--mute-audio'] },
   },
   webServer: LIVE
     ? undefined
