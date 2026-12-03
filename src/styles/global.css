@@ -173,6 +173,12 @@ body {
   padding: 0.1em 0.35em;
 }
 
+/* Inline code in running text may wrap when one token is wider than the column (a long path at
+   375 px); code blocks (pre) keep every line whole and scroll instead (rules below). */
+.kvd-prose :not(pre) > code {
+  overflow-wrap: break-word;
+}
+
 .kvd-prose pre {
   font-family: var(--mono);
   font-size: var(--fs-sm);
