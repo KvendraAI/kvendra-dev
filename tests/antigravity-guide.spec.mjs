@@ -20,6 +20,8 @@ import {
   testedSentence,
 } from '../src/data/agents.mjs';
 
+import { expectCodeBlocksKeepLinesWhole } from './code-blocks.mjs';
+
 const GUIDE = '/docs/antigravity/';
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const BANNED = /any MCP (agent|client)|every (coding )?agent|any (coding )?agent|works with every/i;
@@ -79,6 +81,22 @@ test.describe('variant A: the Antigravity guide is built', () => {
       ...(ANTIGRAVITY_SAFETY_LINE ? ['Safety'] : []),
       ...(TESTED.antigravity.length ? ['Tested with'] : []),
     ]);
+
+    const norm = (t) => t.replace(/\s+/g, ' ').trim();
+    expect(norm(await page.locator('article h1 + p').innerText())).toBe(
+      'Kvendra is a hosted knowledge base that your agents reach over MCP. This page connects Antigravity to your Kvendra knowledge base.',
+    );
+    expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(
+      'Connect Antigravity to your Kvendra knowledge base: one entry in its MCP config, the usual Kvendra sign-in and a short AGENTS.md boot file.',
+    );
+    expect(
+      norm(await page.locator('article h2:has-text("4. Start a session") + p').innerText()),
+    ).toBe(
+      'Ask Antigravity to start the session. It calls help with the bootstrap topic, loads your project, roadmaps, recent releases and open issues, and works from there. A decision it records lands in your knowledge base; if you also use Claude Code, it reads the same one.',
+    );
+    expect(await page.locator('article').innerText()).not.toMatch(
+      /cloud pipeline|you use from Claude Code|Claude Code reads/,
+    );
 
     const step1 = page.locator('article h2:has-text("1. Add Kvendra to Antigravity") + p');
     await expect(step1.locator('code').first()).toHaveText('~/.gemini/config/mcp_config.json');
@@ -167,6 +185,12 @@ test.describe('variant A: the Antigravity guide is built', () => {
     });
     await page.goto(GUIDE, { waitUntil: 'networkidle' });
     expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
+  });
+
+  test('/docs/antigravity/ code blocks keep URLs and tokens whole at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(GUIDE, { waitUntil: 'networkidle' });
+    await expectCodeBlocksKeepLinesWhole(page);
   });
 
   test('/docs/antigravity/ has no horizontal overflow at 375px', async ({ page }) => {

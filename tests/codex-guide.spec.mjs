@@ -9,6 +9,8 @@ import { expect, test } from '@playwright/test';
 
 import { AGENTS_MD, TESTED, testedSentence } from '../src/data/agents.mjs';
 
+import { expectCodeBlocksKeepLinesWhole } from './code-blocks.mjs';
+
 const GUIDE = '/docs/codex/';
 
 async function strictCsp(request) {
@@ -40,6 +42,22 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
     'Safety',
     'Tested with',
   ]);
+
+  const norm = (t) => t.replace(/\s+/g, ' ').trim();
+  expect(norm(await page.locator('article h1 + p').innerText())).toBe(
+    'Kvendra is a hosted knowledge base that your agents reach over MCP. It works with Claude Code and Codex CLI. This page connects Codex CLI to your Kvendra knowledge base.',
+  );
+  expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(
+    'Connect Codex CLI to your Kvendra knowledge base: three lines of config, the usual Kvendra sign-in and a short AGENTS.md boot file.',
+  );
+  expect(norm(await page.locator('article h2:has-text("4. Start a session") + p').innerText())).toBe(
+    'Ask Codex to start the session. It calls help with the bootstrap topic, loads your project, roadmaps, recent releases and open issues, and works from there. A decision it records lands in your knowledge base; if you also use Claude Code, it reads the same one.',
+  );
+  const article = await page.locator('article').innerText();
+  expect(article).not.toMatch(/cloud pipeline|you use from Claude Code|Claude Code reads/);
+  expect(norm(await page.locator('article h2:has-text("What is different") + ul li').nth(1).innerText())).toBe(
+    'Native only in Claude Code: skills such as /kvendra and /new-feature, hooks, and subagent pipelines. In Codex, the AGENTS.md and the procedures stored in your knowledge base guide the agent instead.',
+  );
 
   const step1 = page.locator('article h2:has-text("1. Add Kvendra to Codex") + p');
   expect((await step1.innerText()).replace(/\s+/g, ' ').trim()).toBe(
@@ -125,6 +143,12 @@ test('/docs/codex/ raises 0 CSP violations under a strict script policy', async 
   });
   await page.goto(GUIDE, { waitUntil: 'networkidle' });
   expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
+});
+
+test('/docs/codex/ code blocks keep URLs and tokens whole at 375px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(GUIDE, { waitUntil: 'networkidle' });
+  await expectCodeBlocksKeepLinesWhole(page);
 });
 
 test('/docs/codex/ has no horizontal overflow at 375px', async ({ page }) => {

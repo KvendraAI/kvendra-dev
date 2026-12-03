@@ -26,14 +26,13 @@ const CONFIG_JSON = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: { url: MCP
 
 <DocsLayout
   title="Use Kvendra from Antigravity — Kvendra developer docs"
-  description="Connect Antigravity to the same Kvendra knowledge base you use from Claude Code: one entry in its MCP config, the usual Kvendra sign-in and a short AGENTS.md boot file."
+  description="Connect Antigravity to your Kvendra knowledge base: one entry in its MCP config, the usual Kvendra sign-in and a short AGENTS.md boot file."
 >
   <span class="kvd-kicker">Guide</span>
   <h1>Use Kvendra from Antigravity</h1>
   <p>
     Kvendra is a hosted knowledge base that your agents reach over MCP. This
-    page connects Antigravity to the same knowledge base you use from Claude
-    Code.
+    page connects Antigravity to your Kvendra knowledge base.
   </p>
 
   <h2>You need</h2>
@@ -69,8 +68,8 @@ const CONFIG_JSON = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: { url: MCP
   <p>
     Ask Antigravity to start the session. It calls <code>help</code> with the
     bootstrap topic, loads your project, roadmaps, recent releases and open
-    issues, and works from there. A decision it records lands in the same
-    knowledge base Claude Code reads.
+    issues, and works from there. A decision it records lands in your
+    knowledge base; if you also use Claude Code, it reads the same one.
   </p>
 
   <h2>Approvals</h2>

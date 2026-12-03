@@ -183,12 +183,19 @@ body {
   padding: var(--sp-4);
   overflow-x: auto;
   margin-bottom: var(--sp-5);
+  /* Code lines never wrap: a URL or a token stays whole and the block scrolls sideways. */
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .kvd-prose pre code {
   background: none;
   border: none;
   padding: 0;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  word-break: inherit;
 }
 
 .kvd-prose blockquote {
