@@ -1,9 +1,13 @@
 // Codex CLI guide checks (ISSUE-KVD-DEV-468ED4; copy DOC-KGTM-3585F8 §B; AGENTS.md from
 // DOC-KVD-3F723B §2). /docs/codex/ renders the h1, the TOML block, the full AGENTS.md template
 // with <YOUR-PROJECT-ID> and the fail-safe, the Lab 01 link; the sidebar entry; CSP; 375 px.
+// ISSUE-KVD-3259EB: the Windows config path in step 1 and «Tested with» from src/data/agents.mjs.
 import { createHash } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
+
+import { AGENTS_MD, TESTED, testedSentence } from '../src/data/agents.mjs';
 
 const GUIDE = '/docs/codex/';
 
@@ -37,6 +41,15 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
     'Tested with',
   ]);
 
+  const step1 = page.locator('article h2:has-text("1. Add Kvendra to Codex") + p');
+  expect((await step1.innerText()).replace(/\s+/g, ' ').trim()).toBe(
+    'In ~/.codex/config.toml (on Windows, %USERPROFILE%\\.codex\\config.toml):',
+  );
+  await expect(step1.locator('code')).toHaveText([
+    '~/.codex/config.toml',
+    '%USERPROFILE%\\.codex\\config.toml',
+  ]);
+
   const toml = await page.locator('article pre').nth(0).innerText();
   expect(toml).toContain('[mcp_servers.kvendra-cloud]');
   expect(toml).toContain('url = "https://api.kvendra.cloud/mcp"');
@@ -55,7 +68,22 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
   );
   expect(agents).toContain('## Reporting');
 
+  expect(agents).toBe(AGENTS_MD);
+
   await expect(page.locator('article a[href="/labs/codex-cli/"]')).toHaveText('Lab 01');
+  const tested = (await page.locator('article .kvd-codex__tested').allInnerTexts()).map((t) =>
+    t.replace(/\s+/g, ' ').trim(),
+  );
+  expect(tested).toEqual(
+    TESTED.codex.map(
+      (run) =>
+        testedSentence(run) + (run.lab ? ` The full experiment: ${run.lab.label}.` : ''),
+    ),
+  );
+  // Today's sentence, unchanged until tonight's run is added.
+  expect(tested[0]).toBe(
+    'Codex CLI 0.167.2 and the hosted Kvendra MCP, on 2026-11-12. The full experiment: Lab 01.',
+  );
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(new URL(canonical).pathname).toBe(GUIDE);
 });
@@ -106,4 +134,19 @@ test('/docs/codex/ has no horizontal overflow at 375px', async ({ page }) => {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
+});
+
+// Screenshots for review (only with KVD_SHOTS=1): 1440x900 and 375x812, full page.
+test('screenshots of /docs/codex/', async ({ page }) => {
+  test.skip(!process.env.KVD_SHOTS, 'set KVD_SHOTS=1 to take screenshots');
+  const dir = process.env.KVD_SHOTS_DIR || 'test-results/shots';
+  mkdirSync(dir, { recursive: true });
+  for (const [w, h] of [
+    [1440, 900],
+    [375, 812],
+  ]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(GUIDE, { waitUntil: 'networkidle' });
+    await page.screenshot({ path: `${dir}/docs-codex-${w}.png`, fullPage: true });
+  }
 });

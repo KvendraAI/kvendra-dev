@@ -1,10 +1,13 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 
+import { ANTIGRAVITY_GUIDE } from '../data/agents.mjs';
+
 // Static sitemap, generated at build time from the .astro pages (no extra
 // dependency). Every page lives at a trailing-slash directory URL because the
 // build uses format:'directory'. Dynamic routes are added from their content
-// collections (labs: /labs/<slug>/).
+// collections (labs: /labs/<slug>/); the Antigravity guide is a dynamic route built only when
+// ANTIGRAVITY_GUIDE (src/data/agents.mjs).
 const pages = import.meta.glob('./**/*.astro', { eager: false });
 
 function toPath(file: string): string {
@@ -22,6 +25,7 @@ export const GET: APIRoute = async ({ site }) => {
     .filter((f) => !/\[|\/_|^\.\/_|404\.astro$/.test(f))
     .map(toPath)
     .concat(labs)
+    .concat(ANTIGRAVITY_GUIDE ? ['/docs/antigravity/'] : [])
     .sort();
   const urls = paths
     .map((p) => `  <url><loc>${new URL(p, base).href}</loc></url>`)
