@@ -52,6 +52,12 @@ test(`the switch is a known value (${AGENTS_VARIANT})`, () => {
   expect(ANTIGRAVITY_GUIDE).toBe(AGENTS_VARIANT === 'A');
 });
 
+test('the switch: A is the committed value; the safety line is off; the live run is recorded', () => {
+  expect(AGENTS_VARIANT).toBe('A');
+  expect(ANTIGRAVITY_SAFETY_LINE).toBe(false);
+  expect(TESTED.antigravity).toEqual([{ agent: 'Antigravity 2.37.0 (macOS)', date: '2026-12-03' }]);
+});
+
 test('agent guides carry no "any MCP agent / every agent" wording', async ({ page }) => {
   for (const route of ['/docs/codex/', ...(ANTIGRAVITY_GUIDE ? [GUIDE] : [])]) {
     await page.goto(route);
@@ -92,7 +98,7 @@ test.describe('variant A: the Antigravity guide is built', () => {
     expect(
       norm(await page.locator('article h2:has-text("4. Start a session") + p').innerText()),
     ).toBe(
-      'Ask Antigravity to start the session. It calls help with the bootstrap topic, loads your project, roadmaps, recent releases and open issues, and works from there. A decision it records lands in your knowledge base; if you also use Claude Code, it reads the same one.',
+      'Ask Antigravity to follow AGENTS.md and start the session.',
     );
     expect(await page.locator('article').innerText()).not.toMatch(
       /cloud pipeline|you use from Claude Code|Claude Code reads/,
@@ -104,10 +110,18 @@ test.describe('variant A: the Antigravity guide is built', () => {
 
     const json = await page.locator('article pre').nth(0).innerText();
     expect(JSON.parse(json)).toEqual({
-      mcpServers: { 'kvendra-cloud': { url: 'https://api.kvendra.cloud/mcp' } },
+      mcpServers: { 'kvendra-cloud': { serverUrl: 'https://api.kvendra.cloud/mcp' } },
     });
-    await expect(page.locator('article')).toContainText('Restart Antigravity');
-    await expect(page.locator('article')).toContainText('Authenticate');
+    await expect(page.locator('article')).toContainText('Then restart Antigravity.');
+    expect(
+      norm(await page.locator('article h2:has-text("2. Sign in to Kvendra") + p').innerText()),
+    ).toBe(
+      'In Antigravity, open Customizations → Installed → MCP Servers and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.',
+    );
+    // Claims the live run of 2026-12-03 did not verify stay out.
+    expect(await page.locator('article').innerText()).not.toMatch(
+      /No token to copy|reads this file when it starts|calls help with the bootstrap|guide the agent instead|and the boot sequence/,
+    );
 
     // Same boot file as the Codex guide.
     expect(await page.locator('article pre').nth(1).innerText()).toBe(AGENTS_MD);

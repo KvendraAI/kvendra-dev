@@ -6,7 +6,7 @@
 //          the sitemap.
 //   'B2' — Antigravity is not offered: the word appears nowhere on the built site.
 // Release checklist: set the three repos to the same value before the three merges.
-export const AGENTS_VARIANT = 'B2'; // 'A' | 'B2'
+export const AGENTS_VARIANT = 'A'; // 'A' | 'B2'
 
 if (!['A', 'B2'].includes(AGENTS_VARIANT)) {
   throw new Error(`AGENTS_VARIANT must be 'A' or 'B2', got ${JSON.stringify(AGENTS_VARIANT)}`);
@@ -14,8 +14,9 @@ if (!['A', 'B2'].includes(AGENTS_VARIANT)) {
 
 export const ANTIGRAVITY_GUIDE = AGENTS_VARIANT === 'A';
 
-// The Safety section of the Antigravity guide; droppable on its own.
-export const ANTIGRAVITY_SAFETY_LINE = true;
+// The Safety section of the Antigravity guide; droppable on its own. Off: the sentence was not
+// verified in the end-to-end run of 2026-12-03.
+export const ANTIGRAVITY_SAFETY_LINE = false;
 
 export const MCP_SERVER_NAME = 'kvendra-cloud';
 export const MCP_URL = 'https://api.kvendra.cloud/mcp';
@@ -64,8 +65,8 @@ export const TESTED = {
     },
     { agent: 'Codex CLI 0.173.0', date: '2026-12-03' },
   ],
-  // Filled after the live Antigravity run (ISSUE-KVD-3259EB, C4).
-  antigravity: [],
+  // The live Antigravity run (ISSUE-KVD-3259EB, C4).
+  antigravity: [{ agent: 'Antigravity 2.37.0 (macOS)', date: '2026-12-03' }],
 };
 
 export function testedSentence(run) {

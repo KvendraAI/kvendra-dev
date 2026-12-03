@@ -1,8 +1,10 @@
 ---
 // DRAFT copy — needs KGTM OK.
 // Antigravity guide (ISSUE-KVD-3259EB, plan DOC-KVD-401542 section 3). Mirrors the Codex guide
-// (DOC-KGTM-3585F8 section B) with the agent swapped; setup facts from the Antigravity lab
-// (RUN-KVD-1C333C: MCP config file, Authenticate, AGENTS.md read).
+// (DOC-KGTM-3585F8 section B) with the agent swapped. Setup facts only as verified end to end
+// on 2026-12-03 (Antigravity 2.37.0, macOS): the MCP config file with `serverUrl`, Customizations →
+// Installed → MCP Servers → Authenticate, the browser sign-in and its code pasted back, the tool
+// list, the approval prompt on every call. Anything that run did not verify is left out.
 // Built only when AGENTS_VARIANT is 'A': otherwise getStaticPaths returns no path and the site
 // has no /docs/antigravity/ page (no file to delete when the switch flips).
 import DocsLayout from '../../../layouts/DocsLayout.astro';
@@ -21,7 +23,11 @@ export function getStaticPaths() {
   return ANTIGRAVITY_GUIDE ? [{ params: { slug: undefined } }] : [];
 }
 
-const CONFIG_JSON = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: { url: MCP_URL } } }, null, 2);
+const CONFIG_JSON = JSON.stringify(
+  { mcpServers: { [MCP_SERVER_NAME]: { serverUrl: MCP_URL } } },
+  null,
+  2,
+);
 ---
 
 <DocsLayout
@@ -47,30 +53,26 @@ const CONFIG_JSON = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: { url: MCP
     other servers, add this entry to its <code>mcpServers</code>):
   </p>
   <pre class="kvd-antigravity__json"><code>{CONFIG_JSON}</code></pre>
-  <p>Restart Antigravity: it reads this file when it starts.</p>
+  <p>Then restart Antigravity.</p>
 
   <h2>2. Sign in to Kvendra</h2>
   <p>
-    In the MCP servers list of Antigravity, choose <b>Authenticate</b> on
-    <code>kvendra-cloud</code>. Your browser opens the Kvendra sign-in; sign in.
-    No token to copy or paste.
+    In Antigravity, open <b>Customizations → Installed → MCP Servers</b> and
+    choose <b>Authenticate</b> on <code>kvendra-cloud</code>. Sign in the same
+    way you signed up. The browser then shows a code: paste it into Antigravity
+    and choose <b>Submit</b>.
   </p>
 
   <h2>3. Add a boot file</h2>
   <p>
-    Put an <code>AGENTS.md</code> in your project root: a short file that tells
-    Antigravity where the project’s memory lives and how to start each session.
-    It is the same file as for Codex.
+    Put an <code>AGENTS.md</code> in your project root: a short file that says
+    where the project’s memory lives and how to start each session. It is the
+    same file as for Codex.
   </p>
   <pre class="kvd-antigravity__agents"><code>{AGENTS_MD}</code></pre>
 
   <h2>4. Start a session</h2>
-  <p>
-    Ask Antigravity to start the session. It calls <code>help</code> with the
-    bootstrap topic, loads your project, roadmaps, recent releases and open
-    issues, and works from there. A decision it records lands in your
-    knowledge base; if you also use Claude Code, it reads the same one.
-  </p>
+  <p>Ask Antigravity to follow <code>AGENTS.md</code> and start the session.</p>
 
   <h2>Approvals</h2>
   <p>Antigravity asks you before each Kvendra call.</p>
@@ -79,13 +81,12 @@ const CONFIG_JSON = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: { url: MCP
   <ul>
     <li>
       Same: every knowledge-base tool (entities, transactions, search, files,
-      messages) and the boot sequence.
+      messages).
     </li>
     <li>
       Only in Claude Code: the Kvendra skills such as <code>/kvendra</code> and
       <code>/new-feature</code>, the Kvendra protection hook, and subagent
-      pipelines. In Antigravity, the AGENTS.md and the procedures stored in your
-      knowledge base guide the agent instead.
+      pipelines.
     </li>
   </ul>
 
