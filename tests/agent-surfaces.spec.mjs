@@ -11,6 +11,32 @@ import { renderLlms } from '../src/data/llms.mjs';
 
 const TEMPLATE = readFileSync(new URL('../src/pages/_llms/llms.template.txt', import.meta.url), 'utf8');
 const BANNED = /any MCP (agent|client)|every (coding )?agent|all agents|any (coding )?agent|works with every/i;
+// The /start/ texts on kvendra.com (kvendra-web src/data/start-agents.mjs), word for word: the
+// llms.txt hosted section repeats them (same texts, same commands, same JSON).
+const PROMPT = 'Use the kvendra-cloud tools to save a first note in my Kvendra knowledge base. If I have no project yet, create one named after this folder. In the note, write what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.';
+const START_STEPS = {
+  claude: [
+    'Add Kvendra to Claude Code. In a terminal, from your project folder:',
+    'claude mcp add --transport http kvendra-cloud https://api.kvendra.cloud/mcp',
+    'Sign in once. Start Claude Code, run /mcp, choose kvendra-cloud and sign in the same way you signed up.',
+    `Paste this first prompt:\n\n\`\`\`\n${PROMPT}\n\`\`\``,
+    'In Claude Code, the Kvendra plugin adds one-command workflows:',
+    '/plugin marketplace add KvendraAI/kvendra-skills\n/plugin install kvendra-skills@kvendra-marketplace',
+  ],
+  codex: [
+    'Add Kvendra to Codex. In ~/.codex/config.toml (on Windows, %USERPROFILE%\\.codex\\config.toml):',
+    '[mcp_servers.kvendra-cloud]\nurl = "https://api.kvendra.cloud/mcp"',
+    'codex mcp login kvendra-cloud',
+    'Your browser opens the Kvendra sign-in. Sign in the same way you signed up.',
+    'Codex asks you to approve each Kvendra call.',
+  ],
+  antigravity: [
+    'Add Kvendra to Antigravity. In ~/.gemini/config/mcp_config.json, then restart Antigravity:',
+    JSON.stringify({ mcpServers: { 'kvendra-cloud': { serverUrl: 'https://api.kvendra.cloud/mcp' } } }, null, 2),
+    'Sign in once. In Antigravity, open Customizations → Installed → MCP Servers and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.',
+    'Antigravity asks before each Kvendra call.',
+  ],
+};
 const GUIDE_LINE = ANTIGRAVITY_GUIDE
   ? 'Using Codex CLI or Antigravity? Connect it to your Kvendra knowledge base with its guide: Codex CLI · Antigravity.'
   : 'Using Codex CLI? Connect it to your Kvendra knowledge base with its guide: Codex CLI.';
@@ -44,9 +70,8 @@ test('llms.txt served: the live variant, every agent connection', async ({ reque
   expect(r.status()).toBe(200);
   const body = await r.text();
   expect(body).toBe(renderLlms(TEMPLATE, ANTIGRAVITY_GUIDE));
-  for (const s of ['claude mcp add --transport http kvendra-cloud https://api.kvendra.cloud/mcp', 'runs `/mcp`', '[mcp_servers.kvendra-cloud]', 'codex mcp login kvendra-cloud'])
-    expect(body).toContain(s);
-  expect(body.includes('Authenticate on `kvendra-cloud`')).toBe(ANTIGRAVITY_GUIDE);
+  for (const s of [...START_STEPS.claude, ...START_STEPS.codex]) expect(body).toContain(s);
+  for (const s of START_STEPS.antigravity) expect(body.includes(s)).toBe(ANTIGRAVITY_GUIDE);
 });
 
 for (const route of ['/', '/docs/']) {
