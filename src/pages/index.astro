@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OutcomeCards from '../components/landing/OutcomeCards.astro';
 import WhyTiles from '../components/landing/WhyTiles.astro';
+import { AGENT_GUIDES, OTHER_AGENTS } from '../data/agents.mjs';
 
 const githubUrl = 'https://github.com/KvendraAI';
 ---
@@ -39,6 +40,12 @@ Read https://kvendra.dev/llms.txt and install and configure Kvendra for me.`}</c
     <p class="kvd-hero__install-note">
       You need Docker running. Prefer every step by hand? The
       <a href="/docs/getting-started/">Quickstart</a> walks through it.
+    </p>
+    <p class="kvd-hero__install-note" data-agent-guides>
+      Using {OTHER_AGENTS}? Connect it to your Kvendra knowledge base with its guide:
+      {AGENT_GUIDES.map((g, i) => (
+        <>{i > 0 && ' · '}<a href={g.href}>{g.label}</a></>
+      ))}.
     </p>
     <!-- commercial-pointer:start self-host-decision -->
     <p class="kvd-hero__managed">

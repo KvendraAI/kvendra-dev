@@ -14,6 +14,28 @@ if (!['A', 'B2'].includes(AGENTS_VARIANT)) {
 
 export const ANTIGRAVITY_GUIDE = AGENTS_VARIANT === 'A';
 
+// Agent guides linked from the home page and the docs index (ISSUE-KVD-2B7520): Antigravity only
+// when its guide is built. OTHER_AGENTS follows the KGTM substitution rule of DOC-KGTM-F461A8
+// («Codex and Antigravity» → «Codex» in variant B).
+// The blurbs are the guides' own page descriptions.
+export const AGENT_GUIDES = [
+  {
+    href: '/docs/codex/',
+    label: 'Codex CLI',
+    blurb: 'Connect Codex CLI to your Kvendra knowledge base: three lines of config, the usual Kvendra sign-in and a short AGENTS.md boot file.',
+  },
+  ...(ANTIGRAVITY_GUIDE
+    ? [
+        {
+          href: '/docs/antigravity/',
+          label: 'Antigravity',
+          blurb: 'Connect Antigravity to your Kvendra knowledge base: one entry in its MCP config, the usual Kvendra sign-in and a short AGENTS.md boot file.',
+        },
+      ]
+    : []),
+];
+export const OTHER_AGENTS = ANTIGRAVITY_GUIDE ? 'Codex CLI or Antigravity' : 'Codex CLI';
+
 // The Safety section of the Antigravity guide; droppable on its own. Off: the sentence was not
 // verified in the end-to-end run of 2026-12-03.
 export const ANTIGRAVITY_SAFETY_LINE = false;

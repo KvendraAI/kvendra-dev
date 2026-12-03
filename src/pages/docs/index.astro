@@ -1,5 +1,6 @@
 ---
 import DocsLayout from '../../layouts/DocsLayout.astro';
+import { AGENT_GUIDES, OTHER_AGENTS } from '../../data/agents.mjs';
 
 // The docs index. Mirrors the docs sidebar order (Platform-first). The
 // narrative of how the pieces fit lives on /how-it-works/ — linked, not repeated.
@@ -7,6 +8,8 @@ const startHere = [
   { href: '/docs/getting-started/', title: 'Quickstart', blurb: 'The self-hosted golden path: reference stack, Skills, connect Claude Code, onboard your project.' },
   { href: '/install-with-ai/', title: 'Install with your AI', blurb: 'Let Claude Code read llms.txt and run the Quickstart for you.' },
   { href: '/docs/self-hosting/', title: 'Advanced install', blurb: 'Step by step: engine only, your own Postgres, build from source, every setting.' },
+  // ISSUE-KVD-2B7520: one entry per agent guide (Antigravity only when its guide is built).
+  ...AGENT_GUIDES.map((g) => ({ href: g.href, title: `Use Kvendra from ${g.label}`, blurb: g.blurb })),
 ];
 
 const concepts = [
@@ -64,6 +67,12 @@ const categories = [
     Everything you need to run open-core Kvendra yourself and understand how it
     works. New here? Start with the <a href="/docs/getting-started/">Quickstart</a>.
     For the big picture first, read <a href="/how-it-works/">How it works</a>.
+  </p>
+  <p data-agent-guides>
+    Using {OTHER_AGENTS}? Connect it to your Kvendra knowledge base with its guide:
+    {AGENT_GUIDES.map((g, i) => (
+      <>{i > 0 && ' · '}<a href={g.href}>{g.label}</a></>
+    ))}.
   </p>
 
   <section>

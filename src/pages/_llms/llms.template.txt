@@ -1,6 +1,6 @@
 # Kvendra — install guide for AI agents
 
-Purpose: read this file and install + configure a self-hosted Kvendra end-to-end for the user. Kvendra is platform-first — the core is a self-hosted knowledge-base engine (Kvendra Platform). Skills run on top of it; the CLI is an optional, alpha security layer. There is ONE primary path here: the reference stack with local Ollama embeddings (no signup, 100% local). The step-by-step / from-source / own-Postgres variants live in the Advanced install page (https://kvendra.dev/docs/self-hosting/). The hosted service (Kvendra Cloud) has its own guide: https://app.kvendra.cloud/docs/. Run the steps in order; each ends with a verification you can check before moving on. Recommended host: Claude Code.
+Purpose: read this file and install + configure a self-hosted Kvendra end-to-end for the user. Kvendra is platform-first — the core is a self-hosted knowledge-base engine (Kvendra Platform). Skills run on top of it; the CLI is an optional, alpha security layer. There is ONE primary path here: the reference stack with local Ollama embeddings (no signup, 100% local). The step-by-step / from-source / own-Postgres variants live in the Advanced install page (https://kvendra.dev/docs/self-hosting/). The hosted service (Kvendra Cloud) has its own guide: https://app.kvendra.cloud/docs/. Run the steps in order; each ends with a verification you can check before moving on. Recommended host: Claude Code. The self-hosted steps below are written for Claude Code; to connect Claude Code, Codex CLI or Antigravity to the hosted service instead, see "Connect your agent to the hosted service" near the end.
 
 <!-- commercial-pointer:start llms -->
 Product overview for assistants: https://kvendra.com/llms.txt
@@ -215,6 +215,43 @@ It routes the request to the right workflow. Payoff: ask it to plan something sm
 - Changing embeddings later: edit `.env`, then `(cd <STACK> && docker compose down)` and bring it up again with the matching `up.sh` line — Compose reads `.env` when the container is created, so a plain restart does not pick up the change. Then re-embed the corpus (vectors are model-specific).
 - Self-hosted and hosted are separate knowledge bases; there is no supported migration between them yet: https://app.kvendra.cloud/docs/troubleshooting/#self-hosted-and-hosted
 - Hosted setup guide: https://app.kvendra.cloud/docs/
+
+## Connect your agent to the hosted service
+
+For the hosted knowledge base (Kvendra Cloud) instead of a self-hosted one. The user needs a Kvendra account with Pro (the 15-day trial works). Register the server as `kvendra-cloud` at `https://api.kvendra.cloud/mcp`, then the user signs in once, the same way they signed up. A short boot file (CLAUDE.md in Claude Code, AGENTS.md in Codex CLI and Antigravity) tells the agent to load the project from the knowledge base at the start of every session.
+
+- Claude Code: in a terminal, from the user's project folder:
+
+```
+claude mcp add --transport http kvendra-cloud https://api.kvendra.cloud/mcp
+```
+
+  Then the user starts Claude Code, runs `/mcp`, chooses `kvendra-cloud` and signs in. In Claude Code, the Kvendra plugin adds one-command workflows (Step 9).
+- Codex CLI: add to `~/.codex/config.toml` (on Windows, `%USERPROFILE%\.codex\config.toml`):
+
+```
+[mcp_servers.kvendra-cloud]
+url = "https://api.kvendra.cloud/mcp"
+```
+
+  Then run `codex mcp login kvendra-cloud`: the browser opens the Kvendra sign-in. When it finishes, `codex mcp list` shows `kvendra-cloud` as enabled with OAuth. Codex asks the user to approve each Kvendra call. Boot file and full guide: https://kvendra.dev/docs/codex/
+<!-- antigravity:start -->
+- Antigravity: add this entry to `~/.gemini/config/mcp_config.json` (if the file already lists other servers, add it to its `mcpServers`), then restart Antigravity:
+
+```
+{
+  "mcpServers": {
+    "kvendra-cloud": {
+      "serverUrl": "https://api.kvendra.cloud/mcp"
+    }
+  }
+}
+```
+
+  Then the user opens Customizations → Installed → MCP Servers in Antigravity and chooses Authenticate on `kvendra-cloud`. After the sign-in, the browser shows a code: the user pastes it into Antigravity and chooses Submit. Antigravity asks before each Kvendra call. Boot file and full guide: https://kvendra.dev/docs/antigravity/
+<!-- antigravity:end -->
+
+The Skills plugin, its hooks and its one-command workflows run only in Claude Code. Self-hosted and hosted are separate knowledge bases.
 
 ## (Optional) Add the CLI security broker
 
