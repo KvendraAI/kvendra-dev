@@ -1,6 +1,8 @@
 // Shared check for the agent guides (ISSUE-KVD-3259EB): every code block on the page keeps each of
 // its lines on one rendered line (no URL or token broken mid-word), scrolls sideways inside its own
-// box, and the page itself does not overflow. Used at 375 px.
+// box, and the page itself does not overflow. Used at 375 px. Exception: a block marked
+// data-break-long-lines (the Antigravity MCP config JSON) keeps its lines but breaks a long one
+// anywhere (white-space: pre-wrap; overflow-wrap: anywhere), so it never scrolls.
 import { expect } from '@playwright/test';
 
 export async function expectCodeBlocksKeepLinesWhole(page) {
@@ -28,9 +30,11 @@ export async function expectCodeBlocksKeepLinesWhole(page) {
         }
       }
       return {
+        breaks: pre.hasAttribute('data-break-long-lines'),
         lines,
         wrapped,
         whiteSpace: style.whiteSpace,
+        overflowWrap: style.overflowWrap,
         overflowX: getComputedStyle(pre).overflowX,
         scrolls: pre.scrollWidth > pre.clientWidth,
       };
@@ -39,6 +43,10 @@ export async function expectCodeBlocksKeepLinesWhole(page) {
   expect(blocks.length).toBeGreaterThan(0);
   for (const b of blocks) {
     expect(b.lines).toBeGreaterThan(0);
+    if (b.breaks) {
+      expect([b.whiteSpace, b.overflowWrap, b.scrolls]).toEqual(['pre-wrap', 'anywhere', false]);
+      continue;
+    }
     expect(b.wrapped, `lines broken across rows: ${b.wrapped.join(' | ')}`).toEqual([]);
     expect(b.whiteSpace).toBe('pre');
     expect(b.overflowX).toBe('auto');

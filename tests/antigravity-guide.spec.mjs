@@ -108,6 +108,15 @@ test.describe('variant A: the Antigravity guide is built', () => {
     await expect(step1.locator('code').first()).toHaveText('~/.gemini/config/mcp_config.json');
     expect(await step1.innerText()).toContain('add this entry');
 
+    // The JSON block is the only one marked to break long lines; its text stays exact.
+    await expect(page.locator('article pre[data-break-long-lines]')).toHaveCount(1);
+    expect(await page.locator('article pre[data-break-long-lines] code').textContent()).toBe(
+      JSON.stringify(
+        { mcpServers: { 'kvendra-cloud': { serverUrl: 'https://api.kvendra.cloud/mcp' } } },
+        null,
+        2,
+      ),
+    );
     const json = await page.locator('article pre').nth(0).innerText();
     expect(JSON.parse(json)).toEqual({
       mcpServers: { 'kvendra-cloud': { serverUrl: 'https://api.kvendra.cloud/mcp' } },
