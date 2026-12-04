@@ -1,6 +1,7 @@
 // Labs section checks (ISSUE-KVD-DEV-983CE9; spec ISSUE-KVD-DEV-6EC74D; copy DOC-KGTM-3585F8 §C).
 // Lab 02 (ISSUE-KVD-DEV-150C72; copy DOC-KGTM-CF2CE1 v3): second card, partial, no table.
 // Lab 02 update 2026-11-17 (ISSUE-KVD-DEV-57A74E; copy DOC-KGTM-6D1913): "updated" date, new section.
+// Lab 03 (ISSUE-KVD-78ED50; copy DOC-KGTM-FE4C66): newest card, works, two tables, ### subsections.
 // /labs/ listing (cards, search, chips, aria-live count, no-JS fallback), the Lab 01 page
 // (8 headings in order, table, curly quotes, TechArticle JSON-LD), the "Labs" nav entry,
 // CSP and 375 px overflow.
@@ -18,6 +19,11 @@ const RESULT2 =
   'The self-hosted engine, Ollama and a local agent connected. An 8B model on a laptop CPU was too slow for the agent; the full stack and embeddings work on a CPU.';
 const VERSIONS2 =
   'Ollama 0.24.0 · Llama 3.1 8B · mxbai-embed-large · Kvendra Platform 0.1.0-alpha.2';
+const LAB3 = '/labs/hosted-engine-counters/';
+const TITLE3 = 'The hosted engine in production: 10 hours of counters';
+const RESULT3 =
+  '9,052 requests in 10 h 39 min of real traffic: 1 server error, a median response time of 71 ms and 139 requests in the busiest minute.';
+const VERSIONS3 = 'Kvendra hosted engine 0.71.4';
 
 // A strict script policy applied to the served HTML: scripts from 'self' only, no third-party
 // origin, and no inline script except the ones the home page already ships site-wide (allowed by
@@ -34,12 +40,23 @@ async function strictCsp(request) {
 }
 
 test.describe('/labs/ listing', () => {
-  test('renders two cards, newest first: Lab 01 then Lab 02', async ({ page }) => {
+  test('renders three cards, newest first: Lab 03, Lab 01, then Lab 02', async ({ page }) => {
     await page.goto('/labs/');
     await expect(page.locator('h1')).toHaveText('Labs');
     const cards = page.locator('a.kvd-lab');
-    await expect(cards).toHaveCount(2);
-    const card = cards.first();
+    await expect(cards).toHaveCount(3);
+
+    const card3 = cards.first();
+    await expect(card3).toHaveAttribute('href', LAB3);
+    await expect(card3.locator('.kvd-lab__title')).toHaveText(TITLE3);
+    await expect(card3.locator('.kvd-lab__status')).toHaveText('works');
+    await expect(card3.locator('.kvd-lab__date')).toHaveText('2026-12-04');
+    await expect(card3.locator('.kvd-lab__result')).toHaveText(RESULT3);
+    await expect(card3.locator('.kvd-lab__versions')).toHaveText(VERSIONS3);
+    await expect(card3.locator('.kvd-lab__updated')).toHaveCount(0);
+    await expect(card3).toContainText('LAB 03');
+
+    const card = cards.nth(1);
     await expect(card).toHaveAttribute('href', LAB);
     await expect(card.locator('.kvd-lab__title')).toHaveText(TITLE);
     await expect(card.locator('.kvd-lab__status')).toHaveText('works');
@@ -49,7 +66,7 @@ test.describe('/labs/ listing', () => {
     await expect(card.locator('.kvd-lab__updated')).toHaveCount(0);
     await expect(card).toContainText('LAB 01');
 
-    const card2 = cards.nth(1);
+    const card2 = cards.nth(2);
     await expect(card2).toHaveAttribute('href', LAB2);
     await expect(card2.locator('.kvd-lab__title')).toHaveText(TITLE2);
     await expect(card2.locator('.kvd-lab__status')).toHaveText('partial');
@@ -67,12 +84,14 @@ test.describe('/labs/ listing', () => {
     await expect(search).toBeVisible();
     const card = page.locator(`a.kvd-lab[href="${LAB}"]`);
     const card2 = page.locator(`a.kvd-lab[href="${LAB2}"]`);
+    const card3 = page.locator(`a.kvd-lab[href="${LAB3}"]`);
     const empty = page.getByText('No labs match.');
 
     for (const q of ['codex', '0.167.2', 'AGENTS.md', 'Kvendra from']) {
       await search.fill(q);
       await expect(card, `query "${q}"`).toBeVisible();
       await expect(card2, `query "${q}"`).toBeHidden();
+      await expect(card3, `query "${q}"`).toBeHidden();
       await expect(empty).toBeHidden();
     }
 
@@ -80,26 +99,38 @@ test.describe('/labs/ listing', () => {
       await search.fill(q);
       await expect(card2, `query "${q}"`).toBeVisible();
       await expect(card, `query "${q}"`).toBeHidden();
+      await expect(card3, `query "${q}"`).toBeHidden();
+      await expect(empty).toBeHidden();
+    }
+
+    for (const q of ['counters', '0.71.4', 'Performance', '9,052']) {
+      await search.fill(q);
+      await expect(card3, `query "${q}"`).toBeVisible();
+      await expect(card, `query "${q}"`).toBeHidden();
+      await expect(card2, `query "${q}"`).toBeHidden();
       await expect(empty).toBeHidden();
     }
 
     await search.fill('zzz-no-such-lab');
     await expect(card).toBeHidden();
     await expect(card2).toBeHidden();
+    await expect(card3).toBeHidden();
     await expect(empty).toBeVisible();
 
     await search.fill('');
     await expect(card).toBeVisible();
     await expect(card2).toBeVisible();
+    await expect(card3).toBeVisible();
     await expect(empty).toBeHidden();
   });
 
   test('status chips filter and the aria-live count updates', async ({ page }) => {
     await page.goto('/labs/');
     const count = page.locator('[aria-live="polite"]');
-    await expect(count).toHaveText('2 labs');
+    await expect(count).toHaveText('3 labs');
     const card = page.locator(`a.kvd-lab[href="${LAB}"]`);
     const card2 = page.locator(`a.kvd-lab[href="${LAB2}"]`);
+    const card3 = page.locator(`a.kvd-lab[href="${LAB3}"]`);
     const chip = (name) => page.getByRole('button', { name, exact: true });
 
     await expect(chip('All')).toHaveAttribute('aria-pressed', 'true');
@@ -109,6 +140,7 @@ test.describe('/labs/ listing', () => {
     await expect(chip('All')).toHaveAttribute('aria-pressed', 'false');
     await expect(card).toBeHidden();
     await expect(card2).toBeVisible();
+    await expect(card3).toBeHidden();
     await expect(count).toHaveText('1 lab');
     await expect(page.getByText('No labs match.')).toBeHidden();
 
@@ -117,26 +149,43 @@ test.describe('/labs/ listing', () => {
 
     await chip('Works').click();
     await expect(card).toBeVisible();
+    await expect(card3).toBeVisible();
     await expect(card2).toBeHidden();
-    await expect(count).toHaveText('1 lab');
+    await expect(count).toHaveText('2 labs');
 
     // Keyboard: chips are buttons, reachable and operable from the keyboard.
     await chip('All').focus();
     await page.keyboard.press('Enter');
     await expect(chip('All')).toHaveAttribute('aria-pressed', 'true');
-    await expect(count).toHaveText('2 labs');
+    await expect(count).toHaveText('3 labs');
 
     // Tool chips (from each lab's `tools`).
     await chip('Codex').click();
     await expect(chip('Codex')).toHaveAttribute('aria-pressed', 'true');
     await expect(card).toBeVisible();
     await expect(card2).toBeHidden();
+    await expect(card3).toBeHidden();
 
     await chip('Codex').click();
     await chip('Ollama').click();
     await expect(chip('Ollama')).toHaveAttribute('aria-pressed', 'true');
     await expect(card2).toBeVisible();
     await expect(card).toBeHidden();
+    await expect(card3).toBeHidden();
+
+    // Lab 03's tools: each chip shows only Lab 03.
+    await chip('Ollama').click();
+    for (const tool of ['Hosted', 'Performance']) {
+      await chip(tool).click();
+      await expect(chip(tool)).toHaveAttribute('aria-pressed', 'true');
+      await expect(card3, `tool "${tool}"`).toBeVisible();
+      await expect(card, `tool "${tool}"`).toBeHidden();
+      await expect(card2, `tool "${tool}"`).toBeHidden();
+      await expect(count).toHaveText('1 lab');
+      await chip(tool).click();
+      await expect(chip(tool)).toHaveAttribute('aria-pressed', 'false');
+    }
+    await expect(count).toHaveText('3 labs');
   });
 });
 
@@ -145,9 +194,10 @@ test.describe('/labs/ without JavaScript', () => {
 
   test('the cards are still visible and the controls are hidden', async ({ page }) => {
     await page.goto('/labs/');
-    await expect(page.locator('a.kvd-lab')).toHaveCount(2);
+    await expect(page.locator('a.kvd-lab')).toHaveCount(3);
     await expect(page.locator('a.kvd-lab').first()).toBeVisible();
     await expect(page.locator('a.kvd-lab').nth(1)).toBeVisible();
+    await expect(page.locator('a.kvd-lab').nth(2)).toBeVisible();
     await expect(page.getByLabel('Search labs')).toBeHidden();
     await expect(page.getByText('No labs match.')).toBeHidden();
   });
@@ -264,8 +314,82 @@ test('/labs/docker-ollama/ TechArticle JSON-LD parses', async ({ page }) => {
   expect(article.description).toBe(RESULT2);
 });
 
+test('/labs/hosted-engine-counters/ has its headings in order and the two tables', async ({
+  page,
+}) => {
+  await page.goto(LAB3);
+  await expect(page.locator('h1')).toHaveText(TITLE3);
+  await expect(page.locator('.kvd-kicker')).toHaveText('Lab 03 · works');
+  await expect(page.locator('.kvd-labpage__meta')).toHaveText(`${VERSIONS3} · 2026-12-04`);
+  await expect(page.locator('.kvd-labpage__meta')).not.toContainText('updated');
+  const headings = await page.locator('article h2, article h3').evaluateAll((els) =>
+    els.map((e) => `${e.tagName.toLowerCase()} ${e.textContent.trim()}`),
+  );
+  expect(headings).toEqual([
+    'h2 Question',
+    'h2 Setup',
+    'h2 What we did',
+    'h2 Result: it works.',
+    'h3 Requests',
+    'h3 Reads and writes',
+    'h3 Bursts',
+    'h3 Cold starts',
+    'h2 Limits',
+    'h2 Next',
+  ]);
+  await expect(page.locator('article ol > li')).toHaveCount(3);
+  const tables = page.locator('article table');
+  await expect(tables).toHaveCount(2);
+  await expect(tables.nth(0).locator('thead th')).toHaveText(['', 'Hosted engine 0.71.4']);
+  await expect(tables.nth(0).locator('tbody tr')).toHaveCount(5);
+  await expect(tables.nth(1).locator('thead th')).toHaveText([
+    'Operation',
+    'Calls',
+    'Median',
+    '95th percentile',
+  ]);
+  await expect(tables.nth(1).locator('tbody tr')).toHaveCount(5);
+
+  const text = await page.locator('article').innerText();
+  expect(text).toContain('Agents called an operation 8,679 times: 8,526 reads (98.2%) and 153 writes (1.8%).');
+  expect(text).toContain('31 of 1,035 invocations (3.0%) were cold starts');
+});
+
+test('/labs/hosted-engine-counters/ table cells do not wrap mid-number at 375px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(LAB3, { waitUntil: 'networkidle' });
+  const r = await page.evaluate(() => {
+    const table = document.querySelectorAll('article table')[1];
+    const cell = [...table.querySelectorAll('td')].find((td) => td.textContent.trim() === '6,115');
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    return {
+      found: !!cell,
+      lines: range.getClientRects().length,
+      scrollWidth: document.documentElement.scrollWidth,
+    };
+  });
+  expect(r.found).toBe(true);
+  // One client rect = the text renders on a single line. The table may scroll inside its box.
+  expect(r.lines).toBe(1);
+  expect(r.scrollWidth).toBe(375);
+});
+
+test('/labs/hosted-engine-counters/ TechArticle JSON-LD parses', async ({ page }) => {
+  await page.goto(LAB3);
+  const blocks = await page.$$eval('script[type="application/ld+json"]', (ss) =>
+    ss.map((s) => JSON.parse(s.textContent)),
+  );
+  const article = blocks.find((b) => b['@type'] === 'TechArticle');
+  expect(article, 'no TechArticle JSON-LD').toBeTruthy();
+  expect(article.headline).toBe(TITLE3);
+  expect(article.datePublished).toBe('2026-12-04');
+  expect(article.dateModified).toBe('2026-12-04');
+  expect(article.description).toBe(RESULT3);
+});
+
 test('/labs/ and the lab have SEO metadata and are in the sitemap', async ({ page, request }) => {
-  for (const route of ['/labs/', LAB, LAB2]) {
+  for (const route of ['/labs/', LAB, LAB2, LAB3]) {
     await page.goto(route);
     const og = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect(new URL(og).pathname).toMatch(/^\/brand\//);
@@ -276,6 +400,7 @@ test('/labs/ and the lab have SEO metadata and are in the sitemap', async ({ pag
   expect(sitemap).toContain('<loc>https://kvendra.dev/labs/</loc>');
   expect(sitemap).toContain(`<loc>https://kvendra.dev${LAB}</loc>`);
   expect(sitemap).toContain(`<loc>https://kvendra.dev${LAB2}</loc>`);
+  expect(sitemap).toContain(`<loc>https://kvendra.dev${LAB3}</loc>`);
 });
 
 for (const width of [375, 1440]) {
@@ -293,7 +418,7 @@ for (const width of [375, 1440]) {
   });
 }
 
-for (const route of ['/labs/', LAB, LAB2]) {
+for (const route of ['/labs/', LAB, LAB2, LAB3]) {
   test(`${route} raises 0 CSP violations under a strict script policy`, async ({ page, request }) => {
     const CSP = await strictCsp(request);
     await page.route('**/*', async (route_) => {
