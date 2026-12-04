@@ -69,14 +69,27 @@ jobs:
           role-session-name: kvendra-dev-deploy-${{ github.run_id }}
 
       # No --delete: same as the broker deploy of the STD (old hashed assets stay harmlessly).
-      - run: aws s3 sync dist/ "$BUCKET" --no-progress
+      # Cache-Control per object (ISSUE-KVD-C8B22C): CloudFront honours the origin header.
+      # Hashed /_astro/ assets first and immutable, so new HTML never points at a missing asset;
+      # then everything else revalidated by browsers and cached a day at the edge (the /*
+      # invalidation below refreshes the edge on each deploy).
+      - name: Sync hashed assets (immutable)
+        run: |
+          aws s3 sync dist/_astro/ "${BUCKET}_astro/" --no-progress \
+            --cache-control 'public, max-age=31536000, immutable'
+
+      - name: Sync HTML and other files (revalidate)
+        run: |
+          aws s3 sync dist/ "$BUCKET" --exclude '_astro/*' --no-progress \
+            --cache-control 'public, max-age=0, s-maxage=86400, must-revalidate'
 
       - name: llms.txt as text/plain; charset=utf-8
         run: |
           shopt -s nullglob
           for f in dist/llms*.txt; do
             aws s3 cp "$f" "${BUCKET}$(basename "$f")" --region "$AWS_REGION" \
-              --content-type 'text/plain; charset=utf-8' --only-show-errors
+              --content-type 'text/plain; charset=utf-8' \
+              --cache-control 'public, max-age=0, s-maxage=86400, must-revalidate' --only-show-errors
           done
 
       - name: Invalidate CloudFront and wait
@@ -94,3 +107,13 @@ jobs:
             test "$code" = 200
           done
           curl -sSI https://kvendra.dev/llms.txt | grep -i '^content-type: text/plain; charset=utf-8' > /dev/null
+          # Cache-Control (ISSUE-KVD-C8B22C): HTML revalidates, hashed assets are immutable.
+          cc=$(curl -sSI https://kvendra.dev/ | tr -d '\r' | grep -i '^cache-control:' || true)
+          echo "/ $cc"
+          echo "$cc" | grep -qi 'must-revalidate'
+          css=$(curl -sS https://kvendra.dev/ | grep -o 'href="/_astro/[^"]*\.css"' | head -n 1 \
+            | sed -e 's/^href="//' -e 's/"$//' || true)
+          test -n "$css" || { echo "no /_astro/*.css linked from /"; exit 1; }
+          cc=$(curl -sSI "https://kvendra.dev$css" | tr -d '\r' | grep -i '^cache-control:' || true)
+          echo "$css $cc"
+          echo "$cc" | grep -qi 'immutable'
