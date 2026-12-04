@@ -1,11 +1,12 @@
 ---
 import DocsLayout from '../../layouts/DocsLayout.astro';
 
-import { AGENTS_MD, TESTED, testedSentence } from '../../data/agents.mjs';
+import { AGENTS_MD, SUPPORTED_AGENTS, TESTED, testedSentence } from '../../data/agents.mjs';
 
 // Copy: DOC-KGTM-3585F8 section B (owner OK 2026-11-12), verbatim; the Windows path in step 1
 // and the data-driven «Tested with» are ISSUE-KVD-3259EB. AGENTS.md template and the tested runs
-// live in src/data/agents.mjs (shared with the Antigravity guide).
+// live in src/data/agents.mjs (shared with the Antigravity guide). The agent list in the intro
+// follows the switch there (SUPPORTED_AGENTS, ISSUE-KVD-2B7520).
 const TOML = `[mcp_servers.kvendra-cloud]
 url = "https://api.kvendra.cloud/mcp"`;
 ---
@@ -18,7 +19,7 @@ url = "https://api.kvendra.cloud/mcp"`;
   <h1>Use Kvendra from Codex CLI</h1>
   <p>
     Kvendra is a hosted knowledge base that your agents reach over MCP. It works
-    with Claude Code and Codex CLI. This page connects Codex CLI to your Kvendra
+    with {SUPPORTED_AGENTS}. This page connects Codex CLI to your Kvendra
     knowledge base.
   </p>
 

@@ -2,12 +2,20 @@
 // DOC-KVD-3F723B §2). /docs/codex/ renders the h1, the TOML block, the full AGENTS.md template
 // with <YOUR-PROJECT-ID> and the fail-safe, the Lab 01 link; the sidebar entry; CSP; 375 px.
 // ISSUE-KVD-3259EB: the Windows config path in step 1 and «Tested with» from src/data/agents.mjs.
+// ISSUE-KVD-2B7520: the intro's «It works with …» follows the switch (SUPPORTED_AGENTS).
 import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
-import { AGENTS_MD, TESTED, testedSentence } from '../src/data/agents.mjs';
+import {
+  AGENTS_MD,
+  ANTIGRAVITY_GUIDE,
+  SUPPORTED_AGENTS,
+  supportedAgents,
+  TESTED,
+  testedSentence,
+} from '../src/data/agents.mjs';
 
 import { expectCodeBlocksKeepLinesWhole } from './code-blocks.mjs';
 
@@ -23,6 +31,16 @@ async function strictCsp(request) {
     "img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'"
   );
 }
+
+// ISSUE-KVD-2B7520: the intro's agent list follows AGENTS_VARIANT (both variants pinned here).
+test('intro agent list: variant A names Antigravity, variant B2 does not', () => {
+  expect(supportedAgents(true)).toBe('Claude Code, Codex CLI and Antigravity');
+  expect(supportedAgents(false)).toBe('Claude Code and Codex CLI');
+  expect(SUPPORTED_AGENTS).toBe(supportedAgents(ANTIGRAVITY_GUIDE));
+  for (const v of [true, false]) {
+    expect(supportedAgents(v)).not.toMatch(/any MCP agent|every agent|all agents/i);
+  }
+});
 
 test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 01 link', async ({
   page,
@@ -45,7 +63,7 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
 
   const norm = (t) => t.replace(/\s+/g, ' ').trim();
   expect(norm(await page.locator('article h1 + p').innerText())).toBe(
-    'Kvendra is a hosted knowledge base that your agents reach over MCP. It works with Claude Code and Codex CLI. This page connects Codex CLI to your Kvendra knowledge base.',
+    `Kvendra is a hosted knowledge base that your agents reach over MCP. It works with ${SUPPORTED_AGENTS}. This page connects Codex CLI to your Kvendra knowledge base.`,
   );
   expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(
     'Connect Codex CLI to your Kvendra knowledge base: three lines of config, the usual Kvendra sign-in and a short AGENTS.md boot file.',

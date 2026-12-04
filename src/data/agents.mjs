@@ -36,6 +36,13 @@ export const AGENT_GUIDES = [
 ];
 export const OTHER_AGENTS = ANTIGRAVITY_GUIDE ? 'Codex CLI or Antigravity' : 'Codex CLI';
 
+// The agents Kvendra works with, as the Codex guide intro names them (ISSUE-KVD-2B7520):
+// «It works with <SUPPORTED_AGENTS>.» Same rule as OTHER_AGENTS: Antigravity only in variant A.
+export function supportedAgents(antigravity) {
+  return antigravity ? 'Claude Code, Codex CLI and Antigravity' : 'Claude Code and Codex CLI';
+}
+export const SUPPORTED_AGENTS = supportedAgents(ANTIGRAVITY_GUIDE);
+
 // The Safety section of the Antigravity guide; droppable on its own. Off: the sentence was not
 // verified in the end-to-end run of 2026-12-03.
 export const ANTIGRAVITY_SAFETY_LINE = false;
