@@ -2,9 +2,11 @@
 // DRAFT copy — needs KGTM OK.
 // Antigravity guide (ISSUE-KVD-3259EB, plan DOC-KVD-401542 section 3). Mirrors the Codex guide
 // (DOC-KGTM-3585F8 section B) with the agent swapped. Setup facts only as verified end to end
-// on 2026-12-03 (Antigravity 2.37.0, macOS): the MCP config file with `serverUrl`, Customizations →
-// Installed → MCP Servers → Authenticate, the browser sign-in and its code pasted back, the tool
-// list, the approval prompt on every call. Anything that run did not verify is left out.
+// on 2026-12-03 (Antigravity 2.37.0, macOS): the MCP config file with `serverUrl`, Plugins →
+// Installed → MCP Servers → Authenticate (sidebar entry since renamed from Customizations; the
+// page is still titled Customizations, ISSUE-KVD-A34030), the browser sign-in and its code pasted
+// back, the tool list, the approval prompt on every call. Anything that run did not verify is
+// left out.
 // Built only when AGENTS_VARIANT is 'A': otherwise getStaticPaths returns no path and the site
 // has no /docs/antigravity/ page (no file to delete when the switch flips).
 import DocsLayout from '../../../layouts/DocsLayout.astro';
@@ -57,10 +59,10 @@ const CONFIG_JSON = JSON.stringify(
 
   <h2>2. Sign in to Kvendra</h2>
   <p>
-    In Antigravity, open <b>Customizations → Installed → MCP Servers</b> and
-    choose <b>Authenticate</b> on <code>kvendra-cloud</code>. Sign in the same
-    way you signed up. The browser then shows a code: paste it into Antigravity
-    and choose <b>Submit</b>.
+    In Antigravity, open <b>Plugins → Installed → MCP Servers</b> (the page is
+    titled <b>Customizations</b>) and choose <b>Authenticate</b> on
+    <code>kvendra-cloud</code>. Sign in the same way you signed up. The browser
+    then shows a code: paste it into Antigravity and choose <b>Submit</b>.
   </p>
 
   <h2>3. Add a boot file</h2>
