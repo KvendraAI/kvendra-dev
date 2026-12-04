@@ -66,9 +66,12 @@ Project id: **<YOUR-PROJECT-ID>**. Operational rules live in the Kvendra KB, not
    \`entity_types\`, \`tools\`. Read them before your first write of that kind.
 
 ## Before you change anything
-- Look up the decisions of this project that affect the task: call \`entity_query\`
-  with \`entity_type\` "ADR" and this project id, and \`entity_search\` with the task
-  in your own words.
+- Read the decisions of this project that affect the task: call \`entity_query\` with
+  \`entity_type\` "ADR", \`status\` "accepted", \`fields\` ["title"], \`limit\` 100 and
+  this project id (if \`total\` is above 100, call it again with \`offset\` 100), and
+  read in full, with \`entity_get\`, the ones whose title could affect the task. If the
+  list is long, also call \`entity_search\` with \`entity_type\` "ADR", this project id
+  and the task in your own words.
 - Follow the decisions you find and cite their ids. If the task goes against one,
   stop and say so.
 

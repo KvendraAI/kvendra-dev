@@ -107,6 +107,9 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
   // KB writes.
   expect(agents).toContain('## Before you change anything');
   expect(agents).toContain('`entity_type` "ADR"');
+  // Accepted decisions listed first, paged past 100 (ISSUE-KVD-A32C6A).
+  expect(agents).toContain('`status` "accepted"');
+  expect(agents).toContain('call it again with `offset` 100');
   const start = agents.indexOf('## Start of every session');
   const before = agents.indexOf('## Before you change anything');
   const writing = agents.indexOf('## Writing to the KB');
