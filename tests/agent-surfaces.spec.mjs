@@ -33,7 +33,7 @@ const START_STEPS = {
   antigravity: [
     'Add Kvendra to Antigravity. In ~/.gemini/config/mcp_config.json, then restart Antigravity:',
     JSON.stringify({ mcpServers: { 'kvendra-cloud': { serverUrl: 'https://api.kvendra.cloud/mcp' } } }, null, 2),
-    'Sign in once. In Antigravity, open Customizations → Installed → MCP Servers and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.',
+    'Sign in once. In Antigravity, open Plugins → Installed → MCP Servers (the page is titled Customizations) and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.',
     'Antigravity asks before each Kvendra call.',
   ],
 };

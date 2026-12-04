@@ -52,6 +52,7 @@ export const MCP_URL = 'https://api.kvendra.cloud/mcp';
 
 // Boot file template: DOC-KVD-3F723B section 2, with the project id and the first heading
 // generalised; the fail-safe section is unchanged. Codex and Antigravity both read AGENTS.md.
+// «Before you change anything» (decisions lookup before code changes): ISSUE-KVD-A34030.
 export const AGENTS_MD = `# Your project — boot file for MCP agents
 
 This project's memory lives in Kvendra, reached through the MCP server \`kvendra-cloud\`.
@@ -63,6 +64,13 @@ Project id: **<YOUR-PROJECT-ID>**. Operational rules live in the Kvendra KB, not
    interrupted transactions → active roadmaps → recent releases → open issues).
 3. Other rules: \`help\` with topic \`naming\`, \`txn\`, \`validation\`, \`errors\`,
    \`entity_types\`, \`tools\`. Read them before your first write of that kind.
+
+## Before you change anything
+- Look up the decisions of this project that affect the task: call \`entity_query\`
+  with \`entity_type\` "ADR" and this project id, and \`entity_search\` with the task
+  in your own words.
+- Follow the decisions you find and cite their ids. If the task goes against one,
+  stop and say so.
 
 ## Writing to the KB
 - Group related writes in a transaction: \`txn_create\` → writes → \`txn_activate\`

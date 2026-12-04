@@ -285,7 +285,7 @@ Boot file and full guide: https://kvendra.dev/docs/codex/
 }
 ```
 
-2. Sign in once. In Antigravity, open Customizations → Installed → MCP Servers and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.
+2. Sign in once. In Antigravity, open Plugins → Installed → MCP Servers (the page is titled Customizations) and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.
 3. Paste this first prompt:
 
 ```
