@@ -103,6 +103,16 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
     '"The Kvendra environment is not available. Reconnect before going on."',
   );
   expect(agents).toContain('## Reporting');
+  // Decisions lookup before code changes (ISSUE-KVD-A34030), between the session start and the
+  // KB writes.
+  expect(agents).toContain('## Before you change anything');
+  expect(agents).toContain('`entity_type` "ADR"');
+  const start = agents.indexOf('## Start of every session');
+  const before = agents.indexOf('## Before you change anything');
+  const writing = agents.indexOf('## Writing to the KB');
+  expect(start).toBeGreaterThanOrEqual(0);
+  expect(before).toBeGreaterThan(start);
+  expect(writing).toBeGreaterThan(before);
 
   expect(agents).toBe(AGENTS_MD);
 

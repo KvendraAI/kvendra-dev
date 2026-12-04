@@ -125,7 +125,7 @@ test.describe('variant A: the Antigravity guide is built', () => {
     expect(
       norm(await page.locator('article h2:has-text("2. Sign in to Kvendra") + p').innerText()),
     ).toBe(
-      'In Antigravity, open Customizations → Installed → MCP Servers and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.',
+      'In Antigravity, open Plugins → Installed → MCP Servers (the page is titled Customizations) and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.',
     );
     // Claims the live run of 2026-12-03 did not verify stay out.
     expect(await page.locator('article').innerText()).not.toMatch(
