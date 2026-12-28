@@ -1,19 +1,26 @@
 ---
 import DocsLayout from '../../layouts/DocsLayout.astro';
 
-import { AGENTS_MD, SUPPORTED_AGENTS, TESTED, testedSentence } from '../../data/agents.mjs';
+import {
+  NOTE_PROMPT,
+  SETUP_PROMPT,
+  SUPPORTED_AGENTS,
+  TESTED,
+  testedSentence,
+} from '../../data/agents.mjs';
 
 // Copy: DOC-KGTM-3585F8 section B (owner OK 2026-11-12), verbatim; the Windows path in step 1
-// and the data-driven «Tested with» are ISSUE-KVD-3259EB. AGENTS.md template and the tested runs
-// live in src/data/agents.mjs (shared with the Antigravity guide). The agent list in the intro
-// follows the switch there (SUPPORTED_AGENTS, ISSUE-KVD-2B7520).
+// and the data-driven «Tested with» are ISSUE-KVD-3259EB. Steps 3 and 4 (setup) are ISSUE-KVD-3AF670
+// (A8); the read-only note under Approvals was checked with Codex CLI 0.179.0. The prompts and the
+// tested runs live in src/data/agents.mjs (shared with the Antigravity guide). The agent list in
+// the intro follows the switch there (SUPPORTED_AGENTS, ISSUE-KVD-2B7520).
 const TOML = `[mcp_servers.kvendra-cloud]
 url = "https://api.kvendra.cloud/mcp"`;
 ---
 
 <DocsLayout
   title="Use Kvendra from Codex CLI — Kvendra developer docs"
-  description="Connect Codex CLI to your Kvendra knowledge base: three lines of config, the usual Kvendra sign-in and a short AGENTS.md boot file."
+  description="Connect Codex CLI to your Kvendra knowledge base: three lines of config, the usual Kvendra sign-in and one prompt that sets up your project folder."
 >
   <span class="kvd-kicker">Guide</span>
   <h1>Use Kvendra from Codex CLI</h1>
@@ -43,14 +50,20 @@ url = "https://api.kvendra.cloud/mcp"`;
     <code>kvendra-cloud</code> as enabled with OAuth. No token to copy or paste.
   </p>
 
-  <h2>3. Add a boot file</h2>
+  <h2>3. Set up your project folder</h2>
+  <p>Open Codex in your project folder and paste this prompt:</p>
+  <pre class="kvd-codex__prompt" data-prompt><code>{SETUP_PROMPT}</code></pre>
   <p>
-    Put an <code>AGENTS.md</code> in your project root: a short file that tells
-    Codex where the project’s memory lives and how to start each session.
+    Kvendra links the folder to one of your projects or creates a new one. If it
+    is not clear which, it asks you. Codex then adds a short block to
+    <code>AGENTS.md</code> that loads the project at the start of each session.
+    Your own lines stay yours.
   </p>
-  <pre class="kvd-codex__agents"><code>{AGENTS_MD}</code></pre>
 
-  <h2>4. Start a session</h2>
+  <h2>4. Save a first note</h2>
+  <pre class="kvd-codex__prompt" data-prompt><code>{NOTE_PROMPT}</code></pre>
+
+  <h2>5. Start a session</h2>
   <p>
     Ask Codex to start the session. It calls <code>help</code> with the bootstrap
     topic, loads your project, roadmaps, recent releases and open issues, and
@@ -64,6 +77,12 @@ url = "https://api.kvendra.cloud/mcp"`;
     non-interactive runs (<code>codex exec</code>), add
     <code>default_tools_approval_mode = "approve"</code> to the server block;
     without it every Kvendra call stops for approval.
+  </p>
+  <p>
+    In a read-only sandbox, Codex also asks you before it edits
+    <code>AGENTS.md</code>: approve that edit to finish step 3. A
+    non-interactive run in a read-only sandbox cannot ask, so it leaves the file
+    as it was.
   </p>
 
   <h2>What is different from Claude Code</h2>
@@ -102,3 +121,10 @@ url = "https://api.kvendra.cloud/mcp"`;
     ))
   }
 </DocsLayout>
+
+<style>
+  /* The two prompts are prose: they wrap at spaces instead of scrolling sideways. */
+  .kvd-codex__prompt {
+    white-space: pre-wrap;
+  }
+</style>

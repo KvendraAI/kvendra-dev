@@ -1,6 +1,6 @@
-// Codex CLI guide checks (ISSUE-KVD-DEV-468ED4; copy DOC-KGTM-3585F8 §B; AGENTS.md from
-// DOC-KVD-3F723B §2). /docs/codex/ renders the h1, the TOML block, the full AGENTS.md template
-// with <YOUR-PROJECT-ID> and the fail-safe, the Lab 01 link; the sidebar entry; CSP; 375 px.
+// Codex CLI guide checks (ISSUE-KVD-DEV-468ED4; copy DOC-KGTM-3585F8 §B; setup steps of
+// ISSUE-KVD-3AF670 A8). /docs/codex/ renders the h1, the TOML block, the setup and first-note
+// prompts, the Lab 01 link; the sidebar entry; CSP; 375 px.
 // ISSUE-KVD-3259EB: the Windows config path in step 1 and «Tested with» from src/data/agents.mjs.
 // ISSUE-KVD-2B7520: the intro's «It works with …» follows the switch (SUPPORTED_AGENTS).
 import { createHash } from 'node:crypto';
@@ -9,8 +9,9 @@ import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 import {
-  AGENTS_MD,
   ANTIGRAVITY_GUIDE,
+  NOTE_PROMPT,
+  SETUP_PROMPT,
   SUPPORTED_AGENTS,
   supportedAgents,
   TESTED,
@@ -42,7 +43,7 @@ test('intro agent list: variant A names Antigravity, variant B2 does not', () =>
   }
 });
 
-test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 01 link', async ({
+test('/docs/codex/ renders the guide: h1, sections, TOML, setup prompts and the Lab 01 link', async ({
   page,
 }) => {
   await page.goto(GUIDE);
@@ -53,8 +54,9 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
     'You need',
     '1. Add Kvendra to Codex',
     '2. Sign in to Kvendra',
-    '3. Add a boot file',
-    '4. Start a session',
+    '3. Set up your project folder',
+    '4. Save a first note',
+    '5. Start a session',
     'Approvals',
     'What is different from Claude Code',
     'Safety',
@@ -66,9 +68,9 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
     `Kvendra is a hosted knowledge base that your agents reach over MCP. It works with ${SUPPORTED_AGENTS}. This page connects Codex CLI to your Kvendra knowledge base.`,
   );
   expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(
-    'Connect Codex CLI to your Kvendra knowledge base: three lines of config, the usual Kvendra sign-in and a short AGENTS.md boot file.',
+    'Connect Codex CLI to your Kvendra knowledge base: three lines of config, the usual Kvendra sign-in and one prompt that sets up your project folder.',
   );
-  expect(norm(await page.locator('article h2:has-text("4. Start a session") + p').innerText())).toBe(
+  expect(norm(await page.locator('article h2:has-text("5. Start a session") + p').innerText())).toBe(
     'Ask Codex to start the session. It calls help with the bootstrap topic, loads your project, roadmaps, recent releases and open issues, and works from there. A decision it records lands in your knowledge base; if you also use Claude Code, it reads the same one.',
   );
   const article = await page.locator('article').innerText();
@@ -90,34 +92,14 @@ test('/docs/codex/ renders the guide: h1, sections, TOML, AGENTS.md and the Lab 
   expect(toml).toContain('[mcp_servers.kvendra-cloud]');
   expect(toml).toContain('url = "https://api.kvendra.cloud/mcp"');
 
-  const agents = await page.locator('article pre').nth(1).innerText();
-  // Verbatim from DOC-KVD-3F723B §2: ends with the Reporting rule.
-  expect(agents.trimEnd().endsWith('Cite the KB ids, versions and times you used.')).toBe(true);
-  expect(agents.startsWith('# Your project — boot file for MCP agents')).toBe(true);
-  expect(agents).toContain('Project id: **<YOUR-PROJECT-ID>**.');
-  expect(agents).not.toContain('KVD');
-  expect(agents).toContain('{"topic": "bootstrap"}');
-  expect(agents).toContain('{{cfg:<key>}}');
-  expect(agents).toContain('## Fail-safe');
-  expect(agents).toContain(
-    '"The Kvendra environment is not available. Reconnect before going on."',
+  // Steps 3 and 4: the two prompts of the kvendra.com Start page, word for word.
+  expect(SETUP_PROMPT).toBe('Set up Kvendra in this folder.');
+  expect(NOTE_PROMPT).toBe('Save a first note in Kvendra: what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.');
+  await expect(page.locator('article pre.kvd-codex__prompt')).toHaveText([SETUP_PROMPT, NOTE_PROMPT]);
+  expect(norm(await page.locator('article pre.kvd-codex__prompt + p').first().innerText())).toBe(
+    'Kvendra links the folder to one of your projects or creates a new one. If it is not clear which, it asks you. Codex then adds a short block to AGENTS.md that loads the project at the start of each session. Your own lines stay yours.',
   );
-  expect(agents).toContain('## Reporting');
-  // Decisions lookup before code changes (ISSUE-KVD-A34030), between the session start and the
-  // KB writes.
-  expect(agents).toContain('## Before you change anything');
-  expect(agents).toContain('`entity_type` "ADR"');
-  // Accepted decisions listed first, paged past 100 (ISSUE-KVD-A32C6A).
-  expect(agents).toContain('`status` "accepted"');
-  expect(agents).toContain('call it again with `offset` 100');
-  const start = agents.indexOf('## Start of every session');
-  const before = agents.indexOf('## Before you change anything');
-  const writing = agents.indexOf('## Writing to the KB');
-  expect(start).toBeGreaterThanOrEqual(0);
-  expect(before).toBeGreaterThan(start);
-  expect(writing).toBeGreaterThan(before);
-
-  expect(agents).toBe(AGENTS_MD);
+  await expect(page.locator('article')).toContainText('In a read-only sandbox, Codex also asks you before it edits');
 
   await expect(page.locator('article a[href="/labs/codex-cli/"]')).toHaveText('Lab 01');
   const tested = (await page.locator('article .kvd-codex__tested').allInnerTexts()).map((t) =>

@@ -218,7 +218,7 @@ It routes the request to the right workflow. Payoff: ask it to plan something sm
 
 ## Connect your agent to the hosted service
 
-For the hosted knowledge base (Kvendra Cloud) instead of a self-hosted one. The user needs a Kvendra account with Pro (the 15-day trial works). Register the server as `kvendra-cloud` at `https://api.kvendra.cloud/mcp`, then the user signs in once, the same way they signed up. A short boot file (CLAUDE.md in Claude Code, AGENTS.md in Codex CLI and Antigravity) tells the agent to load the project from the knowledge base at the start of every session.
+For the hosted knowledge base (Kvendra Cloud) instead of a self-hosted one. The user needs a Kvendra account with Pro (the 15-day trial works). Register the server as `kvendra-cloud` at `https://api.kvendra.cloud/mcp`, then the user signs in once, the same way they signed up. Setup adds a short block (in CLAUDE.md in Claude Code, in AGENTS.md in Codex CLI and Antigravity) that tells the agent to load the project from the knowledge base at the start of every session.
 
 The steps for each agent, word for word as on the Kvendra Start page (give them to the user as they are):
 
@@ -231,10 +231,17 @@ claude mcp add --transport http kvendra-cloud https://api.kvendra.cloud/mcp
 ```
 
 2. Sign in once. Start Claude Code, run /mcp, choose kvendra-cloud and sign in the same way you signed up.
-3. Paste this first prompt:
+3. Set up this folder. Paste this prompt:
 
 ```
-Use the kvendra-cloud tools to save a first note in my Kvendra knowledge base. If I have no project yet, create one named after this folder. In the note, write what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.
+Set up Kvendra in this folder.
+```
+
+   Kvendra links the folder to one of your projects or creates a new one. If it is not clear which, it asks you. Your agent then adds a short block to CLAUDE.md that loads the project at the start of each session. Your own lines stay yours.
+4. Save a first note:
+
+```
+Save a first note in Kvendra: what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.
 ```
 
 In Claude Code, the Kvendra plugin adds one-command workflows:
@@ -260,15 +267,22 @@ codex mcp login kvendra-cloud
 ```
 
    Your browser opens the Kvendra sign-in. Sign in the same way you signed up.
-3. Paste this first prompt:
+3. Set up this folder. Paste this prompt:
 
 ```
-Use the kvendra-cloud tools to save a first note in my Kvendra knowledge base. If I have no project yet, create one named after this folder. In the note, write what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.
+Set up Kvendra in this folder.
+```
+
+   Kvendra links the folder to one of your projects or creates a new one. If it is not clear which, it asks you. Your agent then adds a short block to AGENTS.md that loads the project at the start of each session. Your own lines stay yours.
+4. Save a first note:
+
+```
+Save a first note in Kvendra: what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.
 ```
 
    Codex asks you to approve each Kvendra call.
 
-Boot file and full guide: https://kvendra.dev/docs/codex/
+Full guide: https://kvendra.dev/docs/codex/
 <!-- antigravity:start -->
 
 ### Antigravity
@@ -286,15 +300,22 @@ Boot file and full guide: https://kvendra.dev/docs/codex/
 ```
 
 2. Sign in once. In Antigravity, open Plugins → Installed → MCP Servers (the page is titled Customizations) and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.
-3. Paste this first prompt:
+3. Set up this folder. Paste this prompt:
 
 ```
-Use the kvendra-cloud tools to save a first note in my Kvendra knowledge base. If I have no project yet, create one named after this folder. In the note, write what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.
+Set up Kvendra in this folder.
+```
+
+   Kvendra links the folder to one of your projects or creates a new one. If it is not clear which, it asks you. Your agent then adds a short block to AGENTS.md that loads the project at the start of each session. Your own lines stay yours.
+4. Save a first note:
+
+```
+Save a first note in Kvendra: what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.
 ```
 
    Antigravity asks before each Kvendra call.
 
-Boot file and full guide: https://kvendra.dev/docs/antigravity/
+Full guide: https://kvendra.dev/docs/antigravity/
 <!-- antigravity:end -->
 
 The Skills plugin, its hooks and its one-command workflows run only in Claude Code. Self-hosted and hosted are separate knowledge bases.
