@@ -13,13 +13,28 @@ const TEMPLATE = readFileSync(new URL('../src/pages/_llms/llms.template.txt', im
 const BANNED = /any MCP (agent|client)|every (coding )?agent|all agents|any (coding )?agent|works with every/i;
 // The /start/ texts on kvendra.com (kvendra-web src/data/start-agents.mjs), word for word: the
 // llms.txt hosted section repeats them (same texts, same commands, same JSON).
-const PROMPT = 'Use the kvendra-cloud tools to save a first note in my Kvendra knowledge base. If I have no project yet, create one named after this folder. In the note, write what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.';
+const SETUP_PROMPT = 'Set up Kvendra in this folder.';
+const NOTE_PROMPT = 'Save a first note in Kvendra: what this project is, its stack, and one thing worth remembering next session. Then tell me the id of the note.';
+const setupStep = (file) =>
+  `Set up this folder. Paste this prompt:
+
+\`\`\`
+${SETUP_PROMPT}
+\`\`\`
+
+   Kvendra links the folder to one of your projects or creates a new one. If it is not clear which, it asks you. Your agent then adds a short block to ${file} that loads the project at the start of each session. Your own lines stay yours.`;
+const NOTE_STEP = `Save a first note:
+
+\`\`\`
+${NOTE_PROMPT}
+\`\`\``;
 const START_STEPS = {
   claude: [
     'Add Kvendra to Claude Code. In a terminal, from your project folder:',
     'claude mcp add --transport http kvendra-cloud https://api.kvendra.cloud/mcp',
     'Sign in once. Start Claude Code, run /mcp, choose kvendra-cloud and sign in the same way you signed up.',
-    `Paste this first prompt:\n\n\`\`\`\n${PROMPT}\n\`\`\``,
+    setupStep('CLAUDE.md'),
+    NOTE_STEP,
     'In Claude Code, the Kvendra plugin adds one-command workflows:',
     '/plugin marketplace add KvendraAI/kvendra-skills\n/plugin install kvendra-skills@kvendra-marketplace',
   ],
@@ -28,13 +43,14 @@ const START_STEPS = {
     '[mcp_servers.kvendra-cloud]\nurl = "https://api.kvendra.cloud/mcp"',
     'codex mcp login kvendra-cloud',
     'Your browser opens the Kvendra sign-in. Sign in the same way you signed up.',
-    'Codex asks you to approve each Kvendra call.',
+    setupStep('AGENTS.md'),
+    `${NOTE_STEP}\n\n   Codex asks you to approve each Kvendra call.`,
   ],
   antigravity: [
     'Add Kvendra to Antigravity. In ~/.gemini/config/mcp_config.json, then restart Antigravity:',
     JSON.stringify({ mcpServers: { 'kvendra-cloud': { serverUrl: 'https://api.kvendra.cloud/mcp' } } }, null, 2),
     'Sign in once. In Antigravity, open Plugins → Installed → MCP Servers (the page is titled Customizations) and choose Authenticate on kvendra-cloud. Sign in the same way you signed up. The browser then shows a code: paste it into Antigravity and choose Submit.',
-    'Antigravity asks before each Kvendra call.',
+    `${NOTE_STEP}\n\n   Antigravity asks before each Kvendra call.`,
   ],
 };
 const GUIDE_LINE = ANTIGRAVITY_GUIDE
@@ -46,11 +62,11 @@ test('switch data: guides and agent list', () => {
   expect(OTHER_AGENTS).toBe(ANTIGRAVITY_GUIDE ? 'Codex CLI or Antigravity' : 'Codex CLI');
 });
 
-test('llms.txt variant A: the Antigravity block without markers, the boot-file pattern', () => {
+test('llms.txt variant A: the Antigravity block without markers, the setup block sentence', () => {
   const a = renderLlms(TEMPLATE, true);
   expect(a).not.toContain('antigravity:start');
   expect(a).not.toContain('antigravity:end');
-  expect(a).toContain('A short boot file (CLAUDE.md in Claude Code, AGENTS.md in Codex CLI and Antigravity)');
+  expect(a).toContain('Setup adds a short block (in CLAUDE.md in Claude Code, in AGENTS.md in Codex CLI and Antigravity)');
   expect(a).toContain('"serverUrl": "https://api.kvendra.cloud/mcp"');
   expect(a).toContain('https://kvendra.dev/docs/antigravity/');
   expect(a).not.toMatch(BANNED);
@@ -59,7 +75,7 @@ test('llms.txt variant A: the Antigravity block without markers, the boot-file p
 test('llms.txt variant B: no Antigravity, the substitution rule applied', () => {
   const b = renderLlms(TEMPLATE, false);
   expect(b).not.toMatch(/antigravity/i);
-  expect(b).toContain('A short boot file (CLAUDE.md in Claude Code, AGENTS.md in Codex CLI)');
+  expect(b).toContain('Setup adds a short block (in CLAUDE.md in Claude Code, in AGENTS.md in Codex CLI)');
   expect(b).toContain('to connect Claude Code or Codex CLI to the hosted service instead');
   expect(b).toContain('codex mcp login kvendra-cloud');
   expect(b).not.toMatch(BANNED);

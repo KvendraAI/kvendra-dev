@@ -1,7 +1,7 @@
 // Antigravity guide checks (ISSUE-KVD-3259EB, plan DOC-KVD-401542 section 3). The expected set
 // follows the switch in src/data/agents.mjs:
-//   'A'  — /docs/antigravity/ renders (h1, sections, the MCP config JSON, the same AGENTS.md as
-//          Codex, the approvals line, the safety line by its flag), the sidebar entry, the sitemap
+//   'A'  — /docs/antigravity/ renders (h1, sections, the MCP config JSON, the same two prompts
+//          as Codex, the approvals line, the safety line by its flag), the sidebar entry, the sitemap
 //          entry, strict CSP, no overflow at 375 px.
 //   'B2' — no page, no sidebar link, no sitemap entry, and no "antigravity" anywhere in dist/.
 // Both: no "any MCP agent / any MCP client / every agent" wording on the agent guides.
@@ -12,10 +12,11 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 import {
-  AGENTS_MD,
   AGENTS_VARIANT,
   ANTIGRAVITY_GUIDE,
   ANTIGRAVITY_SAFETY_LINE,
+  NOTE_PROMPT,
+  SETUP_PROMPT,
   TESTED,
   testedSentence,
 } from '../src/data/agents.mjs';
@@ -68,7 +69,7 @@ test('agent guides carry no "any MCP agent / every agent" wording', async ({ pag
 test.describe('variant A: the Antigravity guide is built', () => {
   test.skip(!ANTIGRAVITY_GUIDE, `AGENTS_VARIANT is ${AGENTS_VARIANT}`);
 
-  test('/docs/antigravity/ renders the guide: h1, sections, JSON, AGENTS.md, approvals', async ({
+  test('/docs/antigravity/ renders the guide: h1, sections, JSON, setup prompts, approvals', async ({
     page,
   }) => {
     const res = await page.goto(GUIDE);
@@ -80,8 +81,9 @@ test.describe('variant A: the Antigravity guide is built', () => {
       'You need',
       '1. Add Kvendra to Antigravity',
       '2. Sign in to Kvendra',
-      '3. Add a boot file',
-      '4. Start a session',
+      '3. Set up your project folder',
+      '4. Save a first note',
+      '5. Start a session',
       'Approvals',
       'What is different from Claude Code',
       ...(ANTIGRAVITY_SAFETY_LINE ? ['Safety'] : []),
@@ -93,10 +95,10 @@ test.describe('variant A: the Antigravity guide is built', () => {
       'Kvendra is a hosted knowledge base that your agents reach over MCP. This page connects Antigravity to your Kvendra knowledge base.',
     );
     expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(
-      'Connect Antigravity to your Kvendra knowledge base: one entry in its MCP config, the usual Kvendra sign-in and a short AGENTS.md boot file.',
+      'Connect Antigravity to your Kvendra knowledge base: one entry in its MCP config, the usual Kvendra sign-in and one prompt that sets up your project folder.',
     );
     expect(
-      norm(await page.locator('article h2:has-text("4. Start a session") + p').innerText()),
+      norm(await page.locator('article h2:has-text("5. Start a session") + p').innerText()),
     ).toBe(
       'Ask Antigravity to follow AGENTS.md and start the session.',
     );
@@ -132,8 +134,11 @@ test.describe('variant A: the Antigravity guide is built', () => {
       /No token to copy|reads this file when it starts|calls help with the bootstrap|guide the agent instead|and the boot sequence/,
     );
 
-    // Same boot file as the Codex guide.
-    expect(await page.locator('article pre').nth(1).innerText()).toBe(AGENTS_MD);
+    // Same two prompts as the Codex guide and the kvendra.com Start page.
+    await expect(page.locator('article pre.kvd-antigravity__prompt')).toHaveText([SETUP_PROMPT, NOTE_PROMPT]);
+    expect(norm(await page.locator('article pre.kvd-antigravity__prompt + p').first().innerText())).toBe(
+      'Kvendra links the folder to one of your projects or creates a new one. If it is not clear which, it asks you. Antigravity then adds a short block to AGENTS.md that loads the project at the start of each session. Your own lines stay yours.',
+    );
 
     await expect(page.locator('article h2:has-text("Approvals") + p')).toHaveText(
       'Antigravity asks you before each Kvendra call.',

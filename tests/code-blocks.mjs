@@ -2,7 +2,8 @@
 // its lines on one rendered line (no URL or token broken mid-word), scrolls sideways inside its own
 // box, and the page itself does not overflow. Used at 375 px. Exception: a block marked
 // data-break-long-lines (the Antigravity MCP config JSON) keeps its lines but breaks a long one
-// anywhere (white-space: pre-wrap; overflow-wrap: anywhere), so it never scrolls.
+// anywhere (white-space: pre-wrap; overflow-wrap: anywhere), so it never scrolls; and a block marked
+// data-prompt (a prompt to paste, prose) wraps at spaces and never scrolls.
 import { expect } from '@playwright/test';
 
 export async function expectCodeBlocksKeepLinesWhole(page) {
@@ -31,6 +32,7 @@ export async function expectCodeBlocksKeepLinesWhole(page) {
       }
       return {
         breaks: pre.hasAttribute('data-break-long-lines'),
+        prompt: pre.hasAttribute('data-prompt'),
         lines,
         wrapped,
         whiteSpace: style.whiteSpace,
@@ -47,12 +49,14 @@ export async function expectCodeBlocksKeepLinesWhole(page) {
       expect([b.whiteSpace, b.overflowWrap, b.scrolls]).toEqual(['pre-wrap', 'anywhere', false]);
       continue;
     }
+    if (b.prompt) {
+      expect([b.whiteSpace, b.scrolls]).toEqual(['pre-wrap', false]);
+      continue;
+    }
     expect(b.wrapped, `lines broken across rows: ${b.wrapped.join(' | ')}`).toEqual([]);
     expect(b.whiteSpace).toBe('pre');
     expect(b.overflowX).toBe('auto');
   }
-  // At 375 px the AGENTS.md block is wider than the screen: it scrolls inside its own box.
-  expect(blocks.some((b) => b.scrolls)).toBe(true);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
