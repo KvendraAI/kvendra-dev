@@ -55,7 +55,7 @@ Codex CLI 0.167.2 with the tester's own OpenAI account, the hosted Kvendra MCP, 
 
 ## Reproduce it
 
-Follow the [guide](/docs/codex/). The AGENTS.md template is there.
+Follow the [guide](/docs/codex/).
 
 ## Links
 
